@@ -38,6 +38,7 @@ country_event = {
 	}
 }
 #Expulsion of Otto
+#Expulsion of Otto
 country_event = {
 	id = greece.3
 	title = greece.3.t
@@ -79,86 +80,55 @@ country_event = {
 			GRE_idea_Bavarocracy
 			GRE_idea_ottos_despotism
 		}
+		if = {
+			limit = { has_idea = GRE_idea_for_the_king }
+			remove_ideas = GRE_idea_for_the_king
+		}
+		if = {
+			limit = { has_idea = AOR_idea_for_the_freedom }
+			remove_ideas = AOR_idea_for_the_freedom
+		}
 		add_stability = 0.25
-		add_political_power = -200
-		decrease_ps_by_one = yes
-		
-		promote_character = {
-			character = GRE_provisional_goverment
-			ideology = despotism
+		if = {
+			limit = { NOT = { has_country_flag = GRE_interregnum_flag } }
+			GRE_install_three_member_committee = yes
 		}
-		
 		complete_national_focus = GRE_ottos_expulsion
-		complete_national_focus = GRE_nation_divided
-		add_ideas = {
-			GRE_idea_nation_divided
-		}
+		custom_effect_tooltip = GRE_vonitsa_republic_holds_sterea_ellada_tt
 		hidden_effect = {
-			GRE = {
-				white_peace = AOR
-				set_state_owner = 186
-				set_state_owner = 47
+			every_other_country = {
+				limit = {
+					original_tag = GRE
+					has_country_flag = GRE_vonitsa_republic_flag
+				}
+				ROOT = { white_peace = PREV }
 			}
+			country_event = { id = GRE_politics.21 days = 1 random_days = 59 }
+			country_event = { id = GRE_politics.22 days = 12 }
 		}
+		mark_focus_tree_layout_dirty = yes
 	}
 }
 country_event = { #Conduct a referendum - start	
 	id = greece.4
 	title = greece.4.t
 	desc = greece.4.d
-	picture = placeholder
+	picture = GFX_report_event_election_vote
 	
 	is_triggered_only = yes 	
-
+	fire_only_once = yes
 	
 	option = { 
-		name = greece.4.a #Conduct 
-		
-		ai_chance = { 
-			base = 60 
-			modifier = {
-				factor = 100
-				is_historical_focus_on = yes
-			}
-		}
-		
+		name = greece.4.a
+		add_political_power = 5
+		set_country_flag = GRE_referendum_held_flag
+		custom_effect_tooltip = GRE_referendum_results_tt
 		hidden_effect = {
-			GRE = {
-				country_event = {
-					id = greece.5
-					days = 200  
-					random_days = 50 
-				}
-				set_variable = {
-					var = GRE_referenduma #x < 0 republic x > 0 monarchy 
-					value = 1  
-				}
-				set_country_flag = GRE_pick_monarchy_or_republic_a  
+			if = {
+				limit = { date > 1863.2.2 }
+				country_event = { id = greece.5 days = 91 }
 			}	
 		}
-		custom_effect_tooltip = GRE_tt_conduct_referenduma
-	}
-	option = { 
-		name = greece.4.b #Do not  
-		
-		ai_chance = { 
-			base = 40 
-			modifier = {
-				factor = 0 
-				is_historical_focus_on = yes
-			}			
-		}
-		
-		hidden_effect = {
-			GRE = {
-				country_event = {
-					id = greece.11 #Coup d'Etat 
-					days = 100
-					random_days = 200 
-				}		
-			}
-		}
-		custom_effect_tooltip = GRE_tt_not_conduct_referenduma
 	}
 }
 
@@ -166,45 +136,20 @@ country_event = { #Conduct a referendum - end
 	id = greece.5
 	title = greece.5.t
 	desc = greece.5.d
-	picture = placeholder
+	picture = GFX_report_event_gre_prince_alfred
 	
 	is_triggered_only = yes 	
+	fire_only_once = yes
 
-	
-	option = { 
-		name = greece.5.a #King Alfred elected  
-		
-		trigger = {
-			GRE = {
-				check_variable = {
-					var = GRE_referenduma
-					value = 0
-					compare = greater_than_or_equals
-				}
-			}
-		}
-		
-		ENG = {
-			country_event = {
-				id = greece.6 #Alfred 
-				days = 50 
-			}		
-		}
+	trigger = {
+		has_country_flag = GRE_referendum_held_flag
+		has_country_flag = GRE_interregnum_flag
 	}
-	option = { 
-		name = greece.5.b #Republic elected   
 		
-		trigger = {
-			GRE = {
-				check_variable = {
-					var = GRE_referenduma
-					value = 0
-					compare = less_than
-				}
-			}
-		}		
-		set_cosmetic_tag = GRE_republic
-		set_country_flag = GRE_flag_Republic 	  
+	option = {
+		name = greece.5.a
+		set_country_flag = GRE_alfred_elected_flag
+		ENG = { country_event = { id = greece.6 days = 3 } }
 	}						
 }
 	
@@ -212,47 +157,35 @@ country_event = { #Alfred for King - UK
 	id = greece.6
 	title = greece.6.t
 	desc = greece.6.d
-	picture = placeholder
+	picture = GFX_report_event_gre_prince_alfred
 	
 	is_triggered_only = yes 	
+	fire_only_once = yes
 
-	
-	option = { #Allow Alfred to become King 
+	option = {
 		name = greece.6.a 
-		
-		ai_chance = { 
-			base = 50
-			modifier = {
-				factor = 0
-				is_historical_focus_on = yes
-			}
-		}
-		
-		GRE = {
-			country_event = {
-				id = greece.7 #Alfred becomes King 
-				days = 50 
-			}		
-		}
-
-	}
-	option = { #Do not allow Alfred to become King
-		name = greece.6.b   
-		
-		ai_chance = { 
-			base = 50
-			modifier = {
-				factor = 100
-				is_historical_focus_on = yes
-			}
-		}
+		ai_chance = { base = 100 }
 		custom_effect_tooltip = historical_option
 		GRE = {	
-			country_event = {
-				id = greece.8 #Alfred does not become King 
-				days = 50 
+			set_country_flag = GRE_britain_refused_flag
+			if = {
+				limit = { date > 1863.2.28 }
+				country_event = { id = greece.8 days = 1 random_days = 14 }
 			}					  
 		}						
+	}
+	option = {
+		name = greece.6.b
+		ai_chance = { base = 0 }
+		add_political_power = -100
+		FRA = { add_opinion_modifier = { target = ENG modifier = GRE_LONDON_PROTOCOL_BROKEN } }
+		RUS = { add_opinion_modifier = { target = ENG modifier = GRE_LONDON_PROTOCOL_BROKEN } }
+		add_opinion_modifier = { target = FRA modifier = GRE_LONDON_PROTOCOL_BROKEN }
+		add_opinion_modifier = { target = RUS modifier = GRE_LONDON_PROTOCOL_BROKEN }
+		GRE = {
+			GRE_remove_franco_russian_guarantee = yes
+			country_event = { id = greece.7 days = 3 }
+		}
 	}
 }
 
@@ -260,17 +193,20 @@ country_event = { #Alfred for King - GRE
 	id = greece.7
 	title = greece.7.t
 	desc = greece.7.d
-	picture = placeholder
+	picture = GFX_report_event_gre_prince_alfred
 	
 	is_triggered_only = yes 	
+	fire_only_once = yes
 
-	
-	option = { #Alfred becomes King  
+	option = {
 		name = greece.7.a 
-		
-		GRE = {	
-			set_country_flag = GRE_flag_Alfred_I
-		}
+		GRE_remove_franco_russian_guarantee = yes
+		add_opinion_modifier = { target = FRA modifier = GRE_ALFRED_ACCEPTED }
+		add_opinion_modifier = { target = RUS modifier = GRE_ALFRED_ACCEPTED }
+		reverse_add_opinion_modifier = { target = FRA modifier = GRE_ALFRED_ACCEPTED }
+		reverse_add_opinion_modifier = { target = RUS modifier = GRE_ALFRED_ACCEPTED }
+		set_country_flag = GRE_flag_Alfred_I
+		clr_country_flag = GRE_britain_refused_flag
 	}
 }
 
@@ -278,29 +214,18 @@ country_event = { #Alfred not King
 	id = greece.8
 	title = greece.8.t
 	desc = greece.8.d
-	picture = placeholder
+	picture = GFX_report_event_gre_prince_alfred
 	
 	is_triggered_only = yes 	
+	fire_only_once = yes
 
-	option = { #King George chosen 
-		name = greece.8.a 
-		
-		GRE = {	
-			country_event = {
-				id = greece.9 #George chosen  
-				days = 50 
-			}
-		}
+	trigger = {
+		has_country_flag = GRE_britain_refused_flag
+		NOT = { has_country_flag = GRE_flag_Alfred_I }
 	}
-	option = { #King Leopold chosen 
-		name = greece.8.b
 		
-		GRE = {	
-			country_event = {
-				id = greece.10 #Leopold chosen  
-				days = 50 
-			}
-		}
+	option = {
+		name = greece.8.a
 	}
 }
 
@@ -308,17 +233,22 @@ country_event = { #George for King - GRE
 	id = greece.9
 	title = greece.9.t
 	desc = greece.9.d
-	picture = placeholder
+	picture = GFX_report_event_generic_conference
 	
 	is_triggered_only = yes 	
+	fire_only_once = yes
 
+	trigger = {
+		has_country_flag = GRE_interregnum_flag
+		NOT = { has_country_flag = GRE_flag_Alfred_I }
+		NOT = { has_country_flag = GRE_flag_Nicholas_I }
+	}
 	
-	option = { #George becomes King  
+	option = {
 		name = greece.9.a 
-		
-		GRE = {	
-			set_country_flag = GRE_flag_George_I 
-		}
+		add_stability = 0.10
+		set_country_flag = GRE_flag_George_I
+		DEN = { add_opinion_modifier = { target = GRE modifier = GRE_GEORGE_I } }
 	}
 }
 
@@ -426,16 +356,47 @@ country_event = { #Revolutions against Otto
 	id = greece.12
 	title = greece.12.t
 	desc = greece.12.d
-	picture = placeholder
+	picture = GFX_report_event_athens_garrison_rebellion
 	is_triggered_only = yes
 	fire_only_once = yes
 	
 	option = { 
 		name = greece.12.a
-		add_stability = -0.75
-		country_event = {
-			id = greece.94
-			days = 10 
+		add_stability = -0.10
+		custom_effect_tooltip = GRE_royal_resistance_tt
+		hidden_effect = {
+			start_civil_war = {
+				ideology = autocracy
+				capital = 186
+				states = { 186 }
+				army_ratio = 0.5
+				navy_ratio = 0.5
+				air_ratio = 0.5
+				keep_political_leader = yes
+				keep_political_party_members = yes
+				hidden_effect = {
+					save_global_event_target_as = GRE_royal_resistance
+					set_country_flag = GRE_royal_resistance_flag
+					set_cosmetic_tag = GRE_royal_resistance
+					add_ideas = GRE_idea_for_the_king
+					set_vice_leader_Otto = yes
+					activate_mission = AOR_mission_dethrone_otto
+				}
+			}
+			GRE_gennaios_kolokotronis = { set_nationality = event_target:GRE_royal_resistance }
+			event_target:GRE_royal_resistance = {
+				promote_character = {
+					character = GRE_gennaios_kolokotronis
+					ideology = despotism
+				}
+			}
+			if = {
+				limit = { is_ai = no }
+				event_target:GRE_royal_resistance = { change_tag_from = ROOT }
+			}
+			GRE_install_three_member_committee = yes
+			add_ideas = AOR_idea_for_the_freedom
+			activate_mission = GRE_stop_the_revolution
 		}
 	}
 }
@@ -867,6 +828,7 @@ country_event = { # For Greece; italy refuses
 }
 
 #Voulgaris resigns 
+#Voulgaris resigns
 country_event = {
 	id = greece.25
 	title = greece.25.t 
@@ -876,27 +838,14 @@ country_event = {
 	fire_only_once = yes
 	is_triggered_only = yes
 	
-	#Replace with Athanasios miaoulis
 	option = {
 		name = greece.25.a 
-		GRE = {
-			retire_country_leader = yes
-			GRE_athanasios_miaoulis = {
-				add_country_leader_role = {
-					promote_leader = yes
-					country_leader = {
-						expire="1877.6.7.1"
-						desc = GRE_athanasios_miaoulis_desc
-						ideology = wittelsbachism
-						traits = {
-							eoanb_trait_military_leader
-						}
-					}
-				}
-			}
-			complete_national_focus = GRE_voulgaris_resignation
+		promote_character = {
+			character = GRE_athanasios_miaoulis
+			ideology = constit_monarch
 		}
-		
+		GRE_set_ministry_english = yes
+		complete_national_focus = GRE_voulgaris_resignation
 	}
 }
 
@@ -952,52 +901,31 @@ country_event = {
 }
 
 #Public protests 
+#Public protests
 country_event = {
 	id = greece.27
 	title = greece.27.t 
 	desc = greece.27.d 
-	picture = GFX_report_event_election_vote 
+	picture = GFX_report_event_gre_athens_2
 	
 	is_triggered_only = yes
-
 	fire_only_once = yes
 	
-	#Go abroad
+	trigger = {
+		GRE_otto_reigns = yes
+		NOT = { has_country_flag = GRE_otto_consolidated_rule_flag }
+	}
+
 	option = {
 		name = greece.27.a 
-		ai_chance = {base = 50}
-		 
-		add_stability = -0.05
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			amount = 3
-		}
-
-		country_event = {
-			id = greece.81
+		ai_chance = { base = 50 }
+		hidden_effect = {
+			country_event = { id = greece.80 days = 7 }
 		}
 	}
 
-	#Send in the Gendermarie
 	option = {
 		name = greece.27.b 
-		ai_chance = {base = 50}
-		 
-		add_stability = -0.05
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			amount = 3
-		}
-		hidden_effect = {
-			country_event = {
-				id = greece.29
-				days = 230
-			}
-		}
-	}
-	# Let them protest
-	option = {
-		name = greece.27.c 
 		ai_chance = { 
 			base = 50
 			modifier = {
@@ -1006,23 +934,15 @@ country_event = {
 			}
 		}
 		add_stability = -0.05
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			amount = 3
-		}
-		hidden_effect = {
-			RUS = {
-				country_event = {
-					id = greece.79
-					days = 3
-				}
-			}
-		}
 		custom_effect_tooltip = historical_option
+		hidden_effect = {
+			country_event = { id = greece.81 days = 3 }
+		}
 	}
 }
 
 #Miaoulis Resigns 
+#Miaoulis Resigns
 country_event = {
 	id = greece.28
 	title = greece.28.t 
@@ -1032,34 +952,16 @@ country_event = {
 	fire_only_once = yes
 	is_triggered_only = yes
 	
+	trigger = { GRE_otto_reigns = yes }
+
 	#Remove Miaoulis  
 	option = {
 		name = greece.28.a
-		GRE = { 
-			retire_country_leader = yes
-			GRE_gennaios_kolokotronis = {
-				add_country_leader_role = {
-					promote_leader = yes
-					country_leader = {
-						expire = "1868.5.23.1"
-						desc = GRE_gennaios_kolokotronis_desc
-						ideology = despotism
-						traits = {
-							war_veteran
-						}
-					}
-				}
-			}	
+		promote_character = {
+			character = GRE_gennaios_kolokotronis
+			ideology = despotism
 		}
-		 
-		hidden_effect = {
-			GRE = {
-				add_to_variable = {
-					var = GRE_otto_support_var
-					value = 1 
-				}
-			}
-		}
+		GRE_set_ministry_none = yes
 		custom_effect_tooltip = miaoulis_remove 	
 		custom_effect_tooltip = historical_option
 		ai_chance = { 
@@ -1073,6 +975,7 @@ country_event = {
 }
 
 #Nauplio/ Nafplio Revolution
+#Nauplio/ Nafplio Revolution
 country_event = {
 	id = greece.29
 	title = greece.29.t 
@@ -1082,72 +985,96 @@ country_event = {
 	fire_only_once = yes
 	is_triggered_only = yes
 
+	trigger = {
+		GRE_otto_reigns = yes
+		NOT = { has_country_flag = GRE_otto_consolidated_rule_flag }
+		has_country_flag = GRE_nafplio_conspiracy_flag
+		controls_state = 186
+	}
+
 	immediate = {
 		hidden_effect = {
-			GRE = {
-				subtract_from_variable = {
-					var = GRE_otto_support_var
-					value = 10
+			if = {
+				limit = { GRE_dimitrios_grivas = { is_hired_as_advisor = yes } }
+				remove_advisor_role = {
+					character = GRE_dimitrios_grivas
+					slot = political_advisor
 				}
-				add_stability = -0.2
-				add_war_support = 0.03
 			}
+			start_civil_war = {
+				ideology = ideology_social_liberalism
+				capital = 186
+				states = { 186 }
+				army_ratio = 0
+				navy_ratio = 0
+				air_ratio = 0
+				keep_political_leader = yes
+				keep_political_party_members = yes
+				hidden_effect = {
+					save_global_event_target_as = GRE_nafplio_revolt
+					set_country_flag = GRE_nafplio_revolt_flag
+					set_country_flag = GRE_anti_otto_rebellion_flag
+					set_cosmetic_tag = GRE_nafplio_revolt
+				}
+			}
+			set_province_controller = 1173
+			set_province_controller = 4078
+			set_province_controller = 4178
+			set_province_controller = 4193
+			set_province_controller = 7211
+			set_province_controller = 11965
+			set_province_controller = 12033
+			GRE_dimitrios_grivas = { set_nationality = event_target:GRE_nafplio_revolt }
+			event_target:GRE_nafplio_revolt = {
+				186 = {
+					create_unit = {
+						division = "name = \"Nafplio Revolutionaries\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
+						owner = event_target:GRE_nafplio_revolt
+						prioritize_location = 7096
+					}
+					create_unit = {
+						division = "name = \"Nafplio Garrison\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
+						owner = event_target:GRE_nafplio_revolt
+						prioritize_location = 7096
+					}
+				}
+				GRE_dimitrios_grivas = {
+					add_country_leader_role = {
+						promote_leader = yes
+						country_leader = {
+							desc = GRE_dimitrios_grivas_desc
+							ideology = radical_liberal
+							expire = "1899.1.1"
+							traits = { }
+						}
+					}
+				}
+				activate_mission = AOR_mission_kill_GRE
+			}
+			activate_mission = GRE_mission_kill_aor
 		}
 	}
 
-	#The army should take this
 	option = {
 		name = greece.29.a
-		
-		add_stability = -0.05
-		add_war_support = 0.05
-		set_temp_variable = { money_to_gain = -0.1 }
-		add_money_with_tooltip_effect = yes
-
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 5
-		}
-		country_event = {
-			id = greece.86
-			days = 10
-		}
-		country_event = {
-			id = greece.89
-			days = 28
-		}
-		custom_effect_tooltip = historical_option
+		add_popularity = { ideology = autocracy popularity = -0.10 }
+		add_war_support = 0.03
+		custom_effect_tooltip = GRE_nafplio_spawn_tt
+		set_variable = { GRE_riots_weekly_stability = -0.003 }
+		add_dynamic_modifier = { modifier = dynmod_GRE_riots }
+		set_country_flag = GRE_riots_active_flag
+		unlock_decision_tooltip = GRE_decision_quell_riots_athens
+		unlock_decision_tooltip = GRE_decision_quell_riots_peloponnese
+		unlock_decision_tooltip = GRE_decision_quell_riots_central_greece
 		complete_national_focus = GRE_nafplion_revolution
-
-		ai_chance = { 
-			base = 60 
-			modifier = {
-				factor = 100
-				is_historical_focus_on = yes
-			}
+		hidden_effect = {
+			country_event = { id = greece.89 days = 30 }
 		}
-	}
-	#The police should take this
-	option = {
-		name = greece.29.b
-		
-		add_stability = 0.03
-		add_war_support = -0.05
-		set_temp_variable = { money_to_gain = -0.01 }
-		add_money_with_tooltip_effect = yes
-		country_event = {
-			id = greece.87
-			days = 10
-		}
-		country_event = {
-			id = greece.89
-			days = 28
-		}
-		complete_national_focus = GRE_nafplion_revolution
 	}
 }
 
 #Skiadika 
+#Skiadika
 country_event = {
 	id = greece.30
 	title = greece.30.t  
@@ -1159,23 +1086,20 @@ country_event = {
 
 	option = {
 		name = greece.30.a 
-		 
-		 hidden_effect = {
-			GRE = {
-				add_to_variable = {
-					var = GRE_otto_support_var
-					value = -5
-				}
-				add_stability = -0.10
-			}
-		}
+		add_stability = -0.05
 		complete_national_focus = GRE_the_skiadika
 	}
 	option = {
 		name = greece.30.b
 		add_war_support = -0.05
 		add_political_power = -20
-		retire_character = GRE_dimitrios_grivas
+		if = {
+			limit = { GRE_dimitrios_grivas = { is_hired_as_advisor = yes } }
+			remove_advisor_role = {
+				character = GRE_dimitrios_grivas
+				slot = political_advisor
+			}
+		}
 		complete_national_focus = GRE_the_skiadika
 		custom_effect_tooltip = historical_option
 		ai_chance = { 
@@ -1188,6 +1112,7 @@ country_event = {
 	}
 }
  #Assasination Attempt on Queen Amalia
+#Assasination Attempt on Queen Amalia
 country_event = {
 	id = greece.31
 	title = greece.31.t
@@ -1197,36 +1122,18 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	#Sentence the shooter to death
-	option = {
-		 name = greece.31.a
+	trigger = { NOT = { has_country_flag = otto_removed } }
 
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 4
+	immediate = {
+		hidden_effect = {
+			country_event = { id = greece.98 days = 5 random_days = 60 }
+			country_event = { id = greece.99 days = 5 random_days = 60 }
+			country_event = { id = greece.100 days = 5 random_days = 60 }
 		}
-		add_stability = 0.05
-		custom_effect_tooltip = GRE_amalia_assasination_atempt_tt
 	}
-	#Let the shooter live freely
-	option = {
-		 name = greece.31.b
 
-		country_event = {
-			id = greece.97
-			days = 55
-		}
-		custom_effect_tooltip = GRE_amalia_assasination_atempt_tt
-	}
 	option = {
-		 name = greece.31.c
-
-		add_to_variable = {
-			var = GRE_otto_support_var
-			value = 1
-		}
-		add_stability = -0.01
-		custom_effect_tooltip = GRE_amalia_assasination_atempt_tt
+		name = greece.31.c
 		custom_effect_tooltip = historical_option
 		ai_chance = { 
 			base = 50
@@ -1235,6 +1142,16 @@ country_event = {
 				is_historical_focus_on = yes
 			}
 		}
+		hidden_effect = {
+			country_event = { id = GRE_politics.18 days = 7 }
+		}
+	}
+	#Sentence the shooter to death
+	option = {
+		name = greece.31.a
+		ai_chance = { base = 50 }
+		add_popularity = { ideology = autocracy popularity = -0.04 }
+		add_stability = 0.05
 	}
 }
  #The famous tobacco Company George karelias and sons is founded
@@ -1694,10 +1611,6 @@ country_event = {
 				days = 15 
 			}
 		}
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 20
-		}
 	}
 
 	#No heir
@@ -1755,31 +1668,57 @@ country_event = {
 
 
 #UK Cedes Ionian islands to Greece
+#UK Cedes Ionian islands to Greece
 country_event = {
 	id = greece.58
 	title = greece.58.t
-	desc = greece.58.d
-	picture = GFX_report_event_gre_ionian_islands
+	desc = {
+		trigger = { NOT = { has_idea = GRE_VL_Alfred_I } }
+		text = greece.58.d
+	}
+	desc = {
+		trigger = { has_idea = GRE_VL_Alfred_I }
+		text = greece.58.d_alfred
+	}
+	picture = GFX_report_event_gre_treaty_of_london_1864
 	
 	is_triggered_only = yes 	
+	fire_only_once = yes
 
-	option = { #Ionian Islands ceded	 
+	trigger = {
+		ENG = { owns_state = 809 }
+		NOT = { has_global_flag = ENG_kept_ionian_islands_flag }
+	}
+
+	option = {
 		name = greece.58.a  
-		
-		GRE = { 
-			transfer_state = 809
-			complete_national_focus = GRE_ionian_islands
-		}
-		hidden_effect = {
-			GRE = {
-				add_opinion_modifier = {
-					target = ENG
-					modifier = GRE_Ionian_Islands_modifier 
+		transfer_state = 809
+		if = {
+			limit = { NOT = { has_idea = GRE_VL_Alfred_I } }
+			809 = {
+				remove_building = {
+					type = coastal_bunker
+					level = 1
+					province = 10203
 				}
 			}
-			ENG = {
-				remove_state_core = 809
+			custom_effect_tooltip = GRE_corfu_fort_demolished_tt
+		}
+		add_popularity = { ideology = chauvinist_populism popularity = 0.10 }
+		complete_national_focus = GRE_ionian_islands
+		ENG = {
+			set_country_flag = ENG_ionian_treaty_signed_flag
+			complete_national_focus = ENG_focus_the_ionion_question
+			remove_state_core = 809
+		}
+		diplomatic_relation = { country = ENG relation = docking_rights active = yes }
+		custom_effect_tooltip = GRE_uk_docking_rights_tt
+		hidden_effect = {
+			add_opinion_modifier = {
+				target = ENG
+				modifier = GRE_Ionian_Islands_modifier
 			}
+			country_event = { id = GRE_politics.35 days = 74 }
 		}
 	}
 }
@@ -2266,6 +2205,7 @@ country_event = {
 	desc = greece.76.d
 	picture = GFX_report_event_gre_athens_1
 	fire_only_once = yes
+	is_triggered_only = yes
 
 	trigger = {
 		OR = {
@@ -2283,7 +2223,6 @@ country_event = {
 	option = {	  
 		name = greece.76.a  
 	
-		complete_national_focus = GRE_the_fevronariana
 	}
 }
 
@@ -2294,6 +2233,7 @@ country_event = {
 	desc = greece.77.d
 	hidden = yes
 	fire_only_once = yes
+	is_triggered_only = yes
 
 	trigger = {
 		AND = {
@@ -2327,6 +2267,7 @@ country_event = {
 	title = greece.78.t
 	desc = greece.78.d
 	fire_only_once = yes
+	is_triggered_only = yes
 
 	trigger = {
 		OR = {
@@ -2395,22 +2336,17 @@ country_event = {
 }
 
 #Russia warns greece
+#Russia warns greece
 country_event = { 
 	id = greece.80
 	title = greece.80.t
 	desc = greece.80.d
+	picture = GFX_report_event_gre_athens_2
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	# Go abroad 
 	option = {	  
 		name = greece.80.a  
-	
-		country_event = {
-			id = greece.81
-		}
-
-		custom_effect_tooltip = historical_option
 		ai_chance = { 
 			base = 50
 			modifier = {
@@ -2418,63 +2354,42 @@ country_event = {
 				is_historical_focus_on = yes
 			}
 		}
-	}
-
-	# Things will naturally fall in their place
-	option = {	  
-		name = greece.80.b
-	
+		custom_effect_tooltip = historical_option
 		country_event = {
-			id = greece.82
+			id = greece.81
 		}
 	}
 
-	# Try to consolidate power
 	option = {	  
-		name = greece.80.c
-
-		custom_effect_tooltip = Gre_how_to_keep_otto_tt
+		name = greece.80.b
+		ai_chance = { base = 50 }
+		custom_effect_tooltip = GRE_stay_above_30_stability_tt
 		unlock_decision_tooltip = GRE_decision_imprison_the_protesters
 		unlock_decision_tooltip = GRE_decision_temporarily_close_athens_university
-
 		hidden_effect = {
-			country_event = {
-				id = greece.84
-				days = 365
-			}
 			set_country_flag = GRE_otto_consolidate_power_flag
 		}
 	}
 }
 
 #King Otto in Karlsbard
+#King Otto in Karlsbard
 country_event = { 
 	id = greece.81
 	title = greece.81.t
 	desc = greece.81.d
+	picture = GFX_report_event_wittelsbach_family
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	# What is he even doing there?!			#Bad luck Nafplion revolution 
 	option = {	  
 		name = greece.81.a  
-
 		decrease_legitimacy_by_ten = yes
 		clr_country_flag = GRE_Queen_Amalia_Non_Regent
-		retire_country_leader = yes
-		GRE_queen_amalia = {
-			add_country_leader_role = {
-				promote_leader = yes
-				country_leader = {
-					desc = GRE_queen_amalia_desc
-					expire = "1899.1.1"
-					ideology = glucksburgism
-				}
-			}
-		}
-		country_event = {
-			id = greece.29
-			days = 276
+		custom_effect_tooltip = GRE_amalia_regent_tt
+		set_vice_leader_Amalia_regent = yes
+		hidden_effect = {
+			country_event = { id = GRE_politics.15 days = 60 random_days = 30 }
 		}
 	}
 }
@@ -2491,10 +2406,6 @@ country_event = {
 		name = greece.82.a  
 	
 		add_stability = -0.1
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 5
-		}
 
 		country_event = {
 			id = greece.83
@@ -2524,201 +2435,134 @@ country_event = {
 	}
 }
 #Hidden Event to check if Otto manages to stay in power
+#Hidden Event to check if Otto manages to stay in power
 country_event = {
 	id = greece.84
 	title = greece.84.t 
 	desc = greece.84.d 
+	hidden = yes
 	
 	is_triggered_only = yes
 
-	fire_only_once = yes
-	
-	#failure
 	option = {
 		name = greece.84.a 
-		trigger = {
-			NOT = {
-				has_country_flag = GRE_university_closed_flag 
-				has_country_flag = GRE_imprisend_protestors_falg
-			}
-			check_variable = {
-				var = GRE_otto_support_var
-				value = 70
-				compare = less_than
-			}
-		}
-
-		country_event = {
-			id = greece.29
-			days = 230
-		}
-		add_stability = 0.05
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 2
-		}
-	}
-	#Otto Beats opposition
-	option = {
-		name = greece.84.a 
-		trigger = {
-			has_country_flag = GRE_university_closed_flag 
-			has_country_flag = GRE_imprisend_protestors_falg
-
-			check_variable = {
-				var = GRE_otto_support_var
-				value = 69
-				compare = greater_than
-			}
-		}
-		
-		
 	}
 }
+#The Opposition Destroyed | Otto Wins
 #The Opposition Destroyed | Otto Wins
 country_event = {
 	id = greece.85
 	title = greece.85.t 
 	desc = greece.85.d 
+	picture = GFX_report_event_gre_king_otto
 	
 	is_triggered_only = yes
 	fire_only_once = yes
 	
-	#
 	option = {
 		name = greece.85.a
-		 
-		clear_variable = GRE_otto_support_var
+		add_stability = 0.10
+		set_country_flag = GRE_otto_consolidated_rule_flag
+		set_country_flag = GRE_otto_ft_unlocked_flag
+		if = {
+			limit = { NOT = { has_idea = GRE_VL_Otto } }
+			set_vice_leader_Otto = yes
+		}
+		if = {
+			limit = { has_idea = AOR_idea_for_the_freedom }
+			remove_ideas = AOR_idea_for_the_freedom
+		}
+		custom_effect_tooltip = GRE_otto_ft_unlocked_tt
+		hidden_effect = {
+			clr_country_flag = otto_removed
+			clr_country_flag = GRE_interregnum_flag
+			every_other_country = {
+				limit = {
+					original_tag = GRE
+					OR = {
+						has_country_flag = GRE_anti_otto_rebellion_flag
+						has_country_flag = GRE_nafplio_revolt_flag
+						has_country_flag = GRE_royal_resistance_flag
+					}
+				}
+				ROOT = {
+					annex_country = {
+						target = PREV
+						transfer_troops = yes
+					}
+				}
+			}
+		}
 		complete_national_focus = GRE_ottos_reign
 		mark_focus_tree_layout_dirty = yes
 	}
 }
 #The Napfplion insurgency is put down
+#The Napfplion insurgency is put down
 country_event = {
 	id = greece.86
 	title = greece.86.t 
 	desc = greece.86.d 
+	picture = GFX_report_event_gre_nauplion
 	
 	is_triggered_only = yes
-
 	fire_only_once = yes
 	
-	#
 	option = {
 		name = greece.86.a
-		ai_chance = { base = 50 }
-
-		custom_effect_tooltip = greece_86_a_tt
-
+		set_country_flag = GRE_fate_of_the_kingdom_flag
+		unlock_decision_tooltip = GRE_decision_go_on_peloppense_tour
+		unlock_decision_tooltip = GRE_decision_amnesty_to_all_participators
+		unlock_decision_tooltip = GRE_decision_exile_revolt_leaders
 		hidden_effect = {
 			country_event = {
-				id = greece.2
-				random_days = 180
-			}
-			country_event = {
 				id = greece.91
-				random_days = 365
+				days = 20
+				random_days = 40
 			}
-			set_country_flag = GRE_exile_revolt_leaders_flag
-			set_country_flag = GRE_amnesty_to_all_participators_flag
-			set_country_flag = GRE_tour_trough_pelopponese
 		}
 	}
 }
+#Rebels march towards Athens
 #Rebels march towards Athens
 country_event = {
 	id = greece.87
 	title = greece.87.t 
 	desc = greece.87.d 
+	picture = GFX_report_event_gre_nauplion
 	
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	#Beat them
 	option = {
 		name = greece.87.a 
-		ai_chance = {base = 50}
-		 
-		hidden_effect = {
-			GRE = {
-				start_civil_war = {
-					ideology = ideology_social_liberalism
-					capital = 186
-					states = { 186 }
-				}
-				set_province_controller = 1173 
-				set_province_controller = 4078 
-				set_province_controller = 4178
-				set_province_controller = 4193
-				set_province_controller = 7211
-				set_province_controller = 11965
-				set_province_controller = 12033
-			}
-			random_other_country = {	# Needed to define tag
-				limit = {
-					original_tag = GRE
-					has_war_with = ROOT
-				}
-				set_cosmetic_tag = AOR
-				set_country_flag = GRE_anti_otto_rebellion_flag
-			}
-			AOR = {
-				load_oob = Anti_otto_rebellion
-
-				create_country_leader = {
-					name = "Provisional Council"
-					desc = "POLITICS_TEMP_DESC"
-					picture = "GFX_Portrait_provisional_goverment"
-					expire = 1999.10.01
-					ideology = radical_liberal 
+		GRE_remove_otto_as_king = yes
+		set_country_flag = otto_removed
+		set_country_flag = GRE_greek_junta_flag
+		set_cosmetic_tag = GRE_military_junta
+		set_party_name = {
+			ideology = autocracy
+			name = GRE_autocracy_junta
+			long_name = GRE_autocracy_junta_long
+		}
+		if = {
+			limit = { has_idea = GRE_idea_Bavarocracy }
+			remove_ideas = GRE_idea_Bavarocracy
+		}
+		GRE_dimitrios_grivas = {
+			set_nationality = GRE
+			add_country_leader_role = {
+				promote_leader = yes
+				country_leader = {
+					desc = GRE_dimitrios_grivas_desc
+					ideology = despotism
+					expire = "1899.1.1"
+					traits = { }
 				}
 			}
 		}
-		activate_mission = GRE_mission_kill_aor
-	}
-	# Play as them
-	option = {
-		name = greece.87.b 
-		ai_chance = {base = 50}
-		 
-		hidden_effect = {
-			GRE = {
-				start_civil_war = {
-					ideology = ideology_social_liberalism
-					capital = 186
-					states = { 186 }
-				}
-				set_province_controller = 1173 
-				set_province_controller = 4078 
-				set_province_controller = 4178
-				set_province_controller = 4193
-				set_province_controller = 7211
-				set_province_controller = 11965
-				set_province_controller = 12033
-			}
-			random_other_country = {	# Needed to define tag
-				limit = {
-					original_tag = GRE
-					has_war_with = ROOT
-				}
-				set_cosmetic_tag = AOR
-				set_country_flag = GRE_anti_otto_rebellion_flag
-			}
-			AOR = {
-				load_oob = Anti_otto_rebellion
-
-				create_country_leader = {
-					name = "Provisional Council"
-					desc = "POLITICS_TEMP_DESC"
-					picture = "GFX_Portrait_provisional_goverment"
-					expire = 1999.10.01
-					ideology = radical_liberal 
-				}
-			}
-			activate_mission = AOR_mission_kill_GRE
-		}
-		custom_effect_tooltip = GRE_nafplio_win_explained_tt
-		AOR = { change_tag_from = ROOT }
+		complete_national_focus = GRE_nafplion_revolution
+		mark_focus_tree_layout_dirty = yes
 	}
 }
 country_event = { #Otto dead
@@ -2732,7 +2576,6 @@ country_event = { #Otto dead
 
 
 	immediate = {
-		clear_variable = GRE_otto_support_var
 	}
 
 	option = { 
@@ -2759,6 +2602,7 @@ country_event = { #Otto dead
 	}
 }
 #Kitniaka
+#Kitniaka
 country_event = {
 	id = greece.89
 	title = greece.89.t 
@@ -2768,18 +2612,10 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 	
-	#
 	option = {
 		name = greece.89.a
-		add_stability = -0.05
-		add_command_power = -15
-		set_temp_variable = { money_to_gain = -0.02 }
-		add_money_with_tooltip_effect = yes		
 		navy_experience = 5
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 2
-		}
+		add_popularity = { ideology = autocracy popularity = -0.02 }
 	}
 }
 #Luitpold Converts to Orthodoxy
@@ -2797,109 +2633,111 @@ country_event = {
 		name = greece.90.a
 
 		add_stability = 0.05
-		add_to_variable = {
-			var = GRE_otto_support_var
-			value = 10
-		}
 	}
 }
+#The Military Officers become less loyal
 #The Military Officers become less loyal
 country_event = {
 	id = greece.91
 	title = greece.91.t			
 	desc = greece.91.d
+	picture = GFX_report_event_athens_garrison_rebellion
 	
 	fire_only_once = yes
 	is_triggered_only = yes
 
-	#The first act to appease the people
 	option = { 
 		name = greece.91.a
-
-		add_stability = 0.05
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 5
-		}
+		army_experience = -15
 		add_ideas = GRE_idea_dissloyal_army_command
 	}
 }
+#Insurgency in Vonitsa
 #Insurgency in Vonitsa
 country_event = {
 	id = greece.92
 	title = greece.92.t			
 	desc = greece.92.d
+	picture = GFX_report_event_gre_athens_1
 	
 	fire_only_once = yes
 	is_triggered_only = yes
+
+	trigger = {
+		GRE_otto_reigns = yes
+		NOT = { has_country_flag = GRE_otto_consolidated_rule_flag }
+		NOT = { has_country_flag = GRE_greek_junta_flag }
+		NOT = { GRE_anti_otto_rebels_exist = yes }
+		controls_state = 47
+	}
+
 	immediate = {
 		hidden_effect = {
-			GRE = {
-				create_dynamic_country = {
-					original_tag = GRE
-					save_global_event_target_as = anti_otto_rebellion
-					set_cosmetic_tag = AOR
-					set_country_flag = GRE_anti_otto_rebellion_flag
-					transfer_state = 47
-					set_capital = { state = 47 }
-					set_politics = {
-						ruling_party = centrism
-					}
-					set_popularities = {
-						centrism = 100
-					}
+			create_dynamic_country = {
+				original_tag = GRE
+				save_global_event_target_as = GRE_vonitsa_republic
+				set_cosmetic_tag = GRE_vonitsa_republic
+				set_country_flag = GRE_anti_otto_rebellion_flag
+				set_country_flag = GRE_vonitsa_republic_flag
+				transfer_state = 47
+				set_capital = { state = 47 }
+				set_politics = {
+					ruling_party = centrism
 				}
-				declare_war_on = {
-					target = event_target:anti_otto_rebellion
-					type = annex_everything
+				set_popularities = {
+					centrism = 100
 				}
-				add_civil_war_target = event_target:anti_otto_rebellion
-				activate_mission = GRE_stop_the_insurgents_in_epirus
 			}
-			event_target:anti_otto_rebellion = {
+			declare_war_on = {
+				target = event_target:GRE_vonitsa_republic
+				type = annex_everything
+			}
+			add_civil_war_target = event_target:GRE_vonitsa_republic
+			set_province_controller = 976
+			set_province_controller = 1109
+			set_province_controller = 1205
+			set_province_controller = 3401
+			set_province_controller = 3988
+			set_province_controller = 7127
+			set_province_controller = 11895
+			set_province_controller = 5078
+			event_target:GRE_vonitsa_republic = {
 				47 = {
 					create_unit = {
-						division = "name = \"Greek Infantry Battalion\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
-						owner = event_target:anti_otto_rebellion
-					}
-					create_unit = {
-						division = "name = \"Greek Infantry Battalion\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
-						owner = event_target:anti_otto_rebellion
-					}
-					create_unit = {
-						division = "name = \"Greek Infantry Battalion\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
-						owner = event_target:anti_otto_rebellion
+						division = "name = \"Vonitsa Insurgents\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
+						owner = event_target:GRE_vonitsa_republic
+						prioritize_location = 12001
 					}		
 				}
 				set_victory_points = {
 					province = 12001
 					value = 1
 				}
-				retire_country_leader = yes
 			}
 			GRE_theodoros_grivas = {
-				set_nationality = event_target:anti_otto_rebellion
+				set_nationality = event_target:GRE_vonitsa_republic
 			}
-			event_target:anti_otto_rebellion = {
-				add_country_leader_role = {
-					character = GRE_theodoros_grivas
-					promote_leader = yes
-					country_leader = {
-						desc = GRE_theodoros_grivas_desc
-						expire = "1899.1.1"
-						ideology = liberal_nationalism
-						traits = {
-							GRE_trait_independence_war_veteran
+			event_target:GRE_vonitsa_republic = {
+				GRE_theodoros_grivas = {
+					add_country_leader_role = {
+						promote_leader = yes
+						country_leader = {
+							desc = GRE_theodoros_grivas_desc
+							expire = "1899.1.1"
+							ideology = liberal_nationalism
+							traits = {
+								GRE_trait_independence_war_veteran
+							}
 						}
 					}
 				}
-				activate_mission = AOR_mission_dethrone_otto
 			}
 		}
 	}
 	option = { 
 		name = greece.92.a
 		decrease_ps_by_one = yes
+		activate_mission = GRE_stop_the_insurgents_in_epirus
 		custom_effect_tooltip = historical_option
 		ai_chance = { 
 			base = 50
@@ -2912,50 +2750,34 @@ country_event = {
 	option = { 
 		name = greece.92.b
 		decrease_ps_by_one = yes
-		event_target:anti_otto_rebellion = { change_tag_from = ROOT }
+		custom_effect_tooltip = GRE_play_as_republic_tt
+		event_target:GRE_vonitsa_republic = {
+			activate_mission = AOR_mission_make_repulic
+		}
+		if = {
+			limit = { is_ai = no }
+			event_target:GRE_vonitsa_republic = { change_tag_from = ROOT }
+		}
 		set_country_flag = GRE_player_is_aor_flag
+		ai_chance = { base = 0 }
 	}
 }
+#The uprising spreads to Peloponnese
 #The uprising spreads to Peloponnese
 country_event = {
 	id = greece.93
 	title = greece.93.t 
 	desc = greece.93.d 
+	picture = GFX_report_event_athens_garrison_rebellion
 	
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	immediate = {
-		AOR = {
-			set_state_controller = 186
-		}
-		186 = {
-			create_unit = {
-				division = "name = \"Greek Infantry Battalion\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
-				owner = AOR
-			}
-			create_unit = {
-				division = "name = \"Greek Infantry Battalion\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
-				owner = AOR
-			}
-			create_unit = {
-				division = "name = \"Greek Infantry Battalion\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.1 start_equipment_factor = 1"
-				owner = AOR
-			}
-		}
-	}
+	trigger = { GRE_otto_reigns = yes }
 
-	#There is nothing we can do | Yeah so Otto Bros it's over
+	#There is nothing we can do
 	option = {
 		name = greece.93.a 
-		ai_chance = {base = 50}
-		 
-		complete_national_focus = GRE_ottos_expulsion
-		add_stability = -0.03
-	}
-	# Keep fighting long live the King
-	option = {
-		name = greece.93.b
 		ai_chance = {
 			base = 50
 			modifier = {
@@ -2964,13 +2786,21 @@ country_event = {
 			}
 		}
 		add_stability = -0.03
+		custom_effect_tooltip = historical_option
+		hidden_effect = {
+			country_event = { id = greece.3 days = 3 }
+		}
+	}
+	option = {
+		name = greece.93.b
+		ai_chance = { base = 10 }
+		add_stability = -0.03
 		hidden_effect = {
 			country_event = {
 				id = greece.12
 				days = 1
 			}
 		}
-		custom_effect_tooltip = historical_option
 	}
 }
 #Athenian Garrison rebels
@@ -3101,13 +2931,10 @@ country_event = {
 	option = {
 		 name = greece.97.a
 
-		subtract_from_variable = {
-			var = GRE_otto_support_var
-			value = 1
-		}
 		add_stability = -0.5
 	}
 }
+#The Government supports Amalia
 #The Government supports Amalia
 country_event = {
 	id = greece.98
@@ -3118,17 +2945,13 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	#nice
 	option = {
-		 name = greece.98.a
-
-		add_to_variable = {
-			var = GRE_otto_support_var
-			value = 1
-		}
+		name = greece.98.a
+		add_stability = 0.01
 	}
 }
 #Public Demonstrations in defense of Amalia 
+#Public Demonstrations in defense of Amalia
 country_event = {
 	id = greece.99
 	title = greece.99.t
@@ -3138,17 +2961,13 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	#nice
 	option = {
-		 name = greece.99.a
-
-		add_to_variable = {
-			var = GRE_otto_support_var
-			value = 3
-		}
+		name = greece.99.a
+		add_stability = 0.03
 	}
 }
 #Public Demonstrations in defense of Amalia 
+#Public Demonstrations in defense of Amalia
 country_event = {
 	id = greece.100
 	title = greece.100.t
@@ -3158,14 +2977,9 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 
-	#nice
 	option = {
 		name = greece.100.a
-
-		add_to_variable = {
-			var = GRE_otto_support_var
-			value = 1
-		}
+		add_stability = 0.01
 	}
 }
 #Aristeidis Kanaris killed in the clashes
@@ -3357,9 +3171,19 @@ country_event = {
 			}
 		}
 
-		swap_ideas = {
-			remove_idea = GRE_idea_national_debt
-			add_idea = GRE_idea_national_debt1
+		if = {
+			limit = { has_idea = GRE_idea_national_debt }
+			swap_ideas = {
+				remove_idea = GRE_idea_national_debt
+				add_idea = GRE_idea_national_debt1
+			}
+		}
+		else_if = {
+			limit = { has_idea = GRE_idea_national_debt_shunned }
+			swap_ideas = {
+				remove_idea = GRE_idea_national_debt_shunned
+				add_idea = GRE_idea_national_debt1
+			}
 		}
 	}
 }

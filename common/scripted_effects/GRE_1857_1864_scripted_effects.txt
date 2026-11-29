@@ -1,0 +1,692 @@
+
+
+GRE_legislature_recalculate = {
+	set_variable = { representatives_total = GRE_chamber_french }
+	add_to_variable = { representatives_total = GRE_chamber_english }
+	add_to_variable = { representatives_total = GRE_chamber_russian }
+	add_to_variable = { representatives_total = GRE_chamber_independent }
+
+	set_variable = { senators_total = GRE_senate_french }
+	add_to_variable = { senators_total = GRE_senate_english }
+	add_to_variable = { senators_total = GRE_senate_russian }
+	add_to_variable = { senators_total = GRE_senate_independent }
+
+	set_variable = { representatives_support = GRE_chamber_independent }
+	set_variable = { senators_support = GRE_senate_independent }
+	if = {
+		limit = { check_variable = { GRE_ministry_party = 1 } }
+		add_to_variable = { representatives_support = GRE_chamber_french }
+		add_to_variable = { senators_support = GRE_senate_french }
+	}
+	else_if = {
+		limit = { check_variable = { GRE_ministry_party = 2 } }
+		add_to_variable = { representatives_support = GRE_chamber_english }
+		add_to_variable = { senators_support = GRE_senate_english }
+	}
+	else_if = {
+		limit = { check_variable = { GRE_ministry_party = 3 } }
+		add_to_variable = { representatives_support = GRE_chamber_russian }
+		add_to_variable = { senators_support = GRE_senate_russian }
+	}
+}
+
+GRE_refresh_parliament = {
+	if = {
+		limit = { has_generic_parliament = yes }
+		set_initial_weights = yes
+		compute_seats = yes
+		draw_seats = yes
+		parliament_recompute_coalition_seats = yes
+	}
+}
+
+GRE_apply_ministry_coalition = {
+	if = {
+		limit = { has_generic_parliament = yes }
+		set_aut_to_coalition = yes
+		if = {
+			limit = { check_variable = { GRE_ministry_party = 1 } }
+			set_tra_con_to_coalition = yes
+			set_cen_to_opposition = yes
+			set_rad_dem_to_opposition = yes
+		}
+		else_if = {
+			limit = { check_variable = { GRE_ministry_party = 2 } }
+			set_cen_to_coalition = yes
+			set_tra_con_to_opposition = yes
+			set_rad_dem_to_opposition = yes
+		}
+		else_if = {
+			limit = { check_variable = { GRE_ministry_party = 3 } }
+			set_rad_dem_to_coalition = yes
+			set_tra_con_to_opposition = yes
+			set_cen_to_opposition = yes
+		}
+		else = {
+			set_cen_to_neutral = yes
+			set_tra_con_to_neutral = yes
+			set_rad_dem_to_neutral = yes
+		}
+		parliament_recompute_coalition_seats = yes
+	}
+}
+
+GRE_set_ministry_french = {
+	custom_effect_tooltip = GRE_ministry_french_tt
+	hidden_effect = {
+		set_variable = { GRE_ministry_party = 1 }
+		GRE_legislature_recalculate = yes
+		GRE_apply_ministry_coalition = yes
+	}
+}
+GRE_set_ministry_english = {
+	custom_effect_tooltip = GRE_ministry_english_tt
+	hidden_effect = {
+		set_variable = { GRE_ministry_party = 2 }
+		GRE_legislature_recalculate = yes
+		GRE_apply_ministry_coalition = yes
+	}
+}
+GRE_set_ministry_russian = {
+	custom_effect_tooltip = GRE_ministry_russian_tt
+	hidden_effect = {
+		set_variable = { GRE_ministry_party = 3 }
+		GRE_legislature_recalculate = yes
+		GRE_apply_ministry_coalition = yes
+	}
+}
+GRE_set_ministry_none = {
+	hidden_effect = {
+		set_variable = { GRE_ministry_party = 0 }
+		GRE_legislature_recalculate = yes
+		GRE_apply_ministry_coalition = yes
+	}
+}
+
+GRE_dissolve_parliament = {
+	custom_effect_tooltip = GRE_parliament_dissolved_tt
+	hidden_effect = {
+		set_country_flag = GRE_parliament_dissolved_flag
+		clear_variable = show_parliament_window
+	}
+}
+
+GRE_reinstate_parliament = {
+	custom_effect_tooltip = GRE_parliament_reinstated_tt
+	hidden_effect = {
+		clr_country_flag = GRE_parliament_dissolved_flag
+		GRE_refresh_parliament = yes
+		GRE_apply_ministry_coalition = yes
+	}
+}
+
+GRE_set_senate_from_temp = {
+	set_variable = { GRE_senate_english = GRE_s_english }
+	set_variable = { GRE_senate_french = GRE_s_french }
+	set_variable = { GRE_senate_russian = GRE_s_russian }
+	set_variable = { GRE_senate_independent = GRE_s_independent }
+	GRE_legislature_recalculate = yes
+}
+
+GRE_set_chamber_from_temp = {
+	set_variable = { GRE_chamber_english = GRE_c_english }
+	set_variable = { GRE_chamber_french = GRE_c_french }
+	set_variable = { GRE_chamber_russian = GRE_c_russian }
+	set_variable = { GRE_chamber_independent = GRE_c_independent }
+	GRE_legislature_recalculate = yes
+}
+
+GRE_remove_otto_as_king = {
+	hidden_effect = {
+		if = {
+			limit = { has_idea = GRE_VL_Otto }
+			remove_ideas = GRE_VL_Otto
+		}
+		if = {
+			limit = { has_idea = GRE_VL_Amalia }
+			remove_ideas = GRE_VL_Amalia
+		}
+		clear_variable = VL_status_var
+		clr_country_flag = show_vice_leader_window
+	}
+}
+
+GRE_install_three_member_committee = {
+	GRE_remove_otto_as_king = yes
+	set_country_flag = otto_removed
+	set_country_flag = GRE_interregnum_flag
+	set_cosmetic_tag = GRE_provisional_government
+	set_party_name = {
+		ideology = autocracy
+		name = GRE_autocracy_council
+		long_name = GRE_autocracy_council_long
+	}
+	GRE_provisional_goverment = {
+		add_country_leader_role = {
+			promote_leader = yes
+			country_leader = {
+				desc = GRE_provisional_goverment_desc
+				ideology = despotism
+				expire = "1999.5.11.1"
+				traits = { GRE_trait_three_men_comitee }
+			}
+		}
+	}
+}
+
+GRE_swap_to_out_of_default = {
+	if = {
+		limit = { has_idea = GRE_idea_national_debt }
+		swap_ideas = {
+			remove_idea = GRE_idea_national_debt
+			add_idea = GRE_idea_national_debt_out_of_default
+		}
+	}
+	else_if = {
+		limit = { has_idea = GRE_idea_national_debt_shunned }
+		swap_ideas = {
+			remove_idea = GRE_idea_national_debt_shunned
+			add_idea = GRE_idea_national_debt_out_of_default
+		}
+	}
+}
+
+GRE_swap_to_shunned_default = {
+	if = {
+		limit = { has_idea = GRE_idea_national_debt_out_of_default }
+		swap_ideas = {
+			remove_idea = GRE_idea_national_debt_out_of_default
+			add_idea = GRE_idea_national_debt_shunned
+		}
+	}
+	else_if = {
+		limit = { has_idea = GRE_idea_national_debt }
+		swap_ideas = {
+			remove_idea = GRE_idea_national_debt
+			add_idea = GRE_idea_national_debt_shunned
+		}
+	}
+}
+
+GRE_remove_protecting_powers_guarantee = {
+	if = {
+		limit = { has_idea = GRE_idea_Greek_Guarantors }
+		remove_ideas = GRE_idea_Greek_Guarantors
+	}
+	custom_effect_tooltip = GRE_protecting_powers_guarantee_removed_tt
+	hidden_effect = {
+		ENG = { diplomatic_relation = { country = GRE relation = guarantee active = no } }
+		FRA = { diplomatic_relation = { country = GRE relation = guarantee active = no } }
+		RUS = { diplomatic_relation = { country = GRE relation = guarantee active = no } }
+	}
+}
+
+GRE_remove_franco_russian_guarantee = {
+	if = {
+		limit = { has_idea = GRE_idea_Greek_Guarantors }
+		remove_ideas = GRE_idea_Greek_Guarantors
+	}
+	custom_effect_tooltip = GRE_franco_russian_guarantee_removed_tt
+	hidden_effect = {
+		FRA = { diplomatic_relation = { country = GRE relation = guarantee active = no } }
+		RUS = { diplomatic_relation = { country = GRE relation = guarantee active = no } }
+	}
+}
+
+GRE_move_greeks_to_suez = {
+	custom_effect_tooltip = GRE_move_greeks_to_suez_tt
+	hidden_effect = {
+		164 = {
+			set_temp_variable = { GRE_pop = state_population }
+			if = {
+				limit = { check_variable = { GRE_pop > 8000 } }
+				set_temp_variable = { percentage_temp = 4000 }
+				divide_temp_variable = { percentage_temp = GRE_pop }
+				set_temp_variable = { type_temp = 55 }
+				pops_decrease_culture = yes
+				set_temp_variable = { type_temp = 1 }
+				pops_decrease_religion = yes
+				add_manpower = -4000
+			}
+		}
+		749 = {
+			set_temp_variable = { GRE_pop = state_population }
+			if = {
+				limit = { check_variable = { GRE_pop > 0 } }
+				set_temp_variable = { percentage_temp = 4000 }
+				divide_temp_variable = { percentage_temp = GRE_pop }
+				set_temp_variable = { type_temp = 55 }
+				pops_increase_culture = yes
+				set_temp_variable = { type_temp = 1 }
+				pops_increase_religion = yes
+			}
+			add_manpower = 4000
+		}
+	}
+}
+
+GRE_rename_royal_ships = {
+	custom_effect_tooltip = GRE_rename_royal_ships_tt
+	hidden_effect = {
+		if = {
+			limit = {
+				has_navy_size = {
+					size > 1
+					type = screen_ship
+				}
+			}
+			destroy_ships = {
+				type = ship_hull_corvette_0
+				count = 2
+			}
+			create_ship = {
+				type = ship_hull_corvette_0
+				equipment_variant = "Corvette Class"
+				creator = GRE
+				name = "Athinai"
+			}
+			create_ship = {
+				type = ship_hull_corvette_0
+				equipment_variant = "Corvette Class"
+				creator = GRE
+				name = "Messolongion"
+			}
+		}
+		if = {
+			limit = {
+				has_country_flag = GRE_amalia_frigate_built_flag
+				has_navy_size = {
+					size > 0
+					type = capital_ship
+				}
+			}
+			destroy_ships = {
+				type = ship_hull_ironclad_0
+				count = 1
+			}
+			create_ship = {
+				type = ship_hull_ironclad_0
+				equipment_variant = "HMS Frigate"
+				creator = GRE
+				name = "Hellas"
+			}
+		}
+	}
+}
+
+GRE_start_faction_civil_war = {
+	set_country_flag = GRE_civil_war_1863_active
+	set_global_flag = GRE_civil_war_1863_happened
+
+	if = {
+		limit = {
+			power_balance_value = {
+				id = GRE_BoP_highlanders_vs_lowlanders
+				value > 0.149
+			}
+			NOT = { has_completed_focus = GRE_european_before_greek }
+		}
+		set_country_flag = GRE_lowlanders_hold_government_flag
+	}
+
+	set_variable = { GRE_cw_mountaineer_share = 50 }
+	if = {
+		limit = { power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value < -0.299 } }
+		add_to_variable = { GRE_cw_mountaineer_share = 30 }
+	}
+	else_if = {
+		limit = { power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value < -0.149 } }
+		add_to_variable = { GRE_cw_mountaineer_share = 20 }
+	}
+	else_if = {
+		limit = { power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value > 0.299 } }
+		subtract_from_variable = { GRE_cw_mountaineer_share = 20 }
+	}
+	else_if = {
+		limit = { power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value > 0.149 } }
+		subtract_from_variable = { GRE_cw_mountaineer_share = 10 }
+	}
+	if = {
+		limit = { has_completed_focus = GRE_bring_army_with_grivas }
+		add_to_variable = { GRE_cw_mountaineer_share = 30 }
+	}
+	clamp_variable = { var = GRE_cw_mountaineer_share min = 10 max = 90 }
+
+	if = {
+		limit = { power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value < -0.299 } }
+		set_country_flag = GRE_cw_athens_to_mountaineers
+	}
+
+	if = {
+		limit = { has_country_flag = GRE_lowlanders_hold_government_flag }
+		set_variable = { GRE_cw_army_ratio = GRE_cw_mountaineer_share }
+		divide_variable = { GRE_cw_army_ratio = 100 }
+		if = {
+			limit = { has_completed_focus = GRE_appoint_kanaris }
+			set_variable = { GRE_cw_navy_ratio = 1 }
+		}
+		else = {
+			set_variable = { GRE_cw_navy_ratio = GRE_cw_army_ratio }
+		}
+	}
+	else = {
+		set_variable = { GRE_cw_army_ratio = 100 }
+		subtract_from_variable = { GRE_cw_army_ratio = GRE_cw_mountaineer_share }
+		divide_variable = { GRE_cw_army_ratio = 100 }
+		if = {
+			limit = { has_completed_focus = GRE_appoint_kanaris }
+			set_variable = { GRE_cw_navy_ratio = 0 }
+		}
+		else = {
+			set_variable = { GRE_cw_navy_ratio = GRE_cw_army_ratio }
+		}
+	}
+
+	if = {
+		limit = { has_country_flag = GRE_lowlanders_hold_government_flag }
+		if = {
+			limit = { has_country_flag = GRE_cw_athens_to_mountaineers }
+			meta_effect = {
+				text = {
+					start_civil_war = {
+						ideology = radical_democracy
+						capital = 47
+						states = { 47 1251 }
+						army_ratio = [ARMY]
+						navy_ratio = [NAVY]
+						air_ratio = 0.5
+						keep_political_leader = no
+						keep_political_party_members = no
+						hidden_effect = {
+							save_global_event_target_as = GRE_faction_revolt
+							save_global_event_target_as = GRE_cw_mountaineers
+							set_country_flag = GRE_faction_revolt_flag
+							set_country_flag = GRE_mountaineer_side_flag
+							set_cosmetic_tag = GRE_mountaineer_revolt
+						}
+					}
+				}
+				ARMY = "[?GRE_cw_army_ratio]"
+				NAVY = "[?GRE_cw_navy_ratio]"
+			}
+		}
+		else = {
+			meta_effect = {
+				text = {
+					start_civil_war = {
+						ideology = radical_democracy
+						capital = 47
+						states = { 47 }
+						army_ratio = [ARMY]
+						navy_ratio = [NAVY]
+						air_ratio = 0.5
+						keep_political_leader = no
+						keep_political_party_members = no
+						hidden_effect = {
+							save_global_event_target_as = GRE_faction_revolt
+							save_global_event_target_as = GRE_cw_mountaineers
+							set_country_flag = GRE_faction_revolt_flag
+							set_country_flag = GRE_mountaineer_side_flag
+							set_cosmetic_tag = GRE_mountaineer_revolt
+						}
+					}
+				}
+				ARMY = "[?GRE_cw_army_ratio]"
+				NAVY = "[?GRE_cw_navy_ratio]"
+			}
+		}
+		save_global_event_target_as = GRE_cw_lowlanders
+		set_country_flag = GRE_lowlander_side_flag
+	}
+	else = {
+		meta_effect = {
+			text = {
+				start_civil_war = {
+					ideology = centrism
+					capital = 186
+					states = { 186 }
+					army_ratio = [ARMY]
+					navy_ratio = [NAVY]
+					air_ratio = 0.5
+					keep_political_leader = no
+					keep_political_party_members = no
+					hidden_effect = {
+						save_global_event_target_as = GRE_faction_revolt
+						save_global_event_target_as = GRE_cw_lowlanders
+						set_country_flag = GRE_faction_revolt_flag
+						set_country_flag = GRE_lowlander_side_flag
+						set_cosmetic_tag = GRE_lowlander_revolt
+					}
+				}
+			}
+			ARMY = "[?GRE_cw_army_ratio]"
+			NAVY = "[?GRE_cw_navy_ratio]"
+		}
+		save_global_event_target_as = GRE_cw_mountaineers
+		set_country_flag = GRE_mountaineer_side_flag
+	}
+
+	if = {
+		limit = { has_country_flag = GRE_lowlanders_hold_government_flag }
+		promote_character = {
+			character = GRE_dimitrios_voulgaris
+			ideology = constit_monarch
+		}
+	}
+	else = {
+		GRE_dimitrios_voulgaris = { set_nationality = event_target:GRE_faction_revolt }
+		event_target:GRE_faction_revolt = {
+			GRE_dimitrios_voulgaris = {
+				add_country_leader_role = {
+					promote_leader = yes
+					country_leader = {
+						desc = GRE_dimitrios_voulgaris_desc
+						ideology = conserv_liberal
+						traits = { controversial_figure }
+						expire = "1877.10.1.1"
+					}
+				}
+			}
+		}
+	}
+
+	event_target:GRE_faction_revolt = {
+		if = {
+			limit = { has_country_flag = GRE_mountaineer_side_flag }
+			47 = {
+				create_unit = {
+					division = "name = \"Mountaineer Irregulars\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.2 start_equipment_factor = 1"
+					owner = event_target:GRE_faction_revolt
+				}
+			}
+		}
+		else = {
+			186 = {
+				create_unit = {
+					division = "name = \"Lowlander Irregulars\" division_template = \"Greek Infantry Battalion\" start_experience_factor = 0.2 start_equipment_factor = 1"
+					owner = event_target:GRE_faction_revolt
+				}
+			}
+		}
+	}
+
+	event_target:GRE_cw_mountaineers = { GRE_civil_war_mountaineer_bonuses = yes }
+	event_target:GRE_cw_lowlanders = { GRE_civil_war_lowlander_bonuses = yes }
+
+	if = {
+		limit = {
+			is_ai = no
+			OR = {
+				AND = {
+					has_completed_focus = GRE_side_with_highlanders
+					event_target:GRE_faction_revolt = { has_country_flag = GRE_mountaineer_side_flag }
+				}
+				AND = {
+					has_completed_focus = GRE_lowlanders_are_the_people
+					event_target:GRE_faction_revolt = { has_country_flag = GRE_lowlander_side_flag }
+				}
+			}
+		}
+		event_target:GRE_faction_revolt = { change_tag_from = ROOT }
+	}
+
+	GRE = { activate_mission = GRE_mission_win_the_1863_civil_war }
+	event_target:GRE_faction_revolt = { activate_mission = GRE_revolt_mission_win_the_1863_civil_war }
+}
+
+GRE_civil_war_mountaineer_bonuses = {
+	if = {
+		limit = {
+			NOT = { has_idea = GRE_idea_lackluster_discipline }
+			GRE = { has_country_flag = GRE_army_lost_discipline_flag }
+		}
+		add_ideas = GRE_idea_lackluster_discipline
+	}
+	if = {
+		limit = { GRE = { has_completed_focus = GRE_european_before_greek } }
+		add_stability = 0.15
+		add_war_support = 0.15
+	}
+	if = {
+		limit = {
+			GRE = {
+				power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value < -0.149 }
+				power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value > -0.3 }
+			}
+		}
+		increase_legitimacy_by_twenty = yes
+	}
+	if = {
+		limit = {
+			GRE = { has_completed_focus = GRE_go_with_vulgarius }
+		}
+		add_equipment_to_stockpile = { type = cannon_equipment amount = -2000 }
+	}
+}
+
+GRE_civil_war_lowlander_bonuses = {
+	if = {
+		limit = { GRE = { has_completed_focus = GRE_one_with_the_people } }
+		if = {
+			limit = { has_idea = GRE_idea_lackluster_discipline }
+			remove_ideas = GRE_idea_lackluster_discipline
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = { has_idea = GRE_idea_lackluster_discipline }
+			GRE = { has_country_flag = GRE_army_lost_discipline_flag }
+		}
+		add_ideas = GRE_idea_lackluster_discipline
+	}
+	if = {
+		limit = { GRE = { has_completed_focus = GRE_contact_head_gendermarie } }
+		add_manpower = 3000
+		add_equipment_to_stockpile = { type = infantry_equipment amount = 2000 }
+		add_command_power = 20
+	}
+	if = {
+		limit = { GRE = { has_completed_focus = GRE_new_kind_burgeoise } }
+		add_political_power = 50
+	}
+	if = {
+		limit = { GRE = { has_completed_focus = GRE_go_with_vulgarius } }
+		add_corps_commander_role = {
+			character = GRE_dimitrios_papadiamantopoulos
+			traits = { }
+			skill = 2
+			attack_skill = 2
+			defense_skill = 1
+			planning_skill = 2
+			logistics_skill = 1
+		}
+		add_equipment_to_stockpile = { type = cannon_equipment amount = 200 }
+	}
+	if = {
+		limit = { GRE = { power_balance_value = { id = GRE_BoP_highlanders_vs_lowlanders value > 0.299 } } }
+		add_command_power = 30
+		increase_legitimacy_by_ten = yes
+	}
+}
+
+GRE_end_faction_civil_war = {
+	clr_country_flag = GRE_civil_war_1863_active
+	if = {
+		limit = { check_variable = { GRE_cw_winner = 1 } }
+		set_country_flag = GRE_mountaineers_won_civil_war
+	}
+	else = {
+		set_country_flag = GRE_lowlanders_won_civil_war
+	}
+	if = {
+		limit = {
+			event_target:GRE_faction_revolt = {
+				exists = yes
+				is_ai = no
+			}
+		}
+		change_tag_from = event_target:GRE_faction_revolt
+	}
+	if = {
+		limit = { event_target:GRE_faction_revolt = { exists = yes } }
+		annex_country = {
+			target = event_target:GRE_faction_revolt
+			transfer_troops = yes
+		}
+	}
+	if = {
+		limit = { has_power_balance = { id = GRE_BoP_highlanders_vs_lowlanders } }
+		remove_power_balance = { id = GRE_BoP_highlanders_vs_lowlanders }
+	}
+	if = {
+		limit = { check_variable = { GRE_cw_winner = 1 } }
+		promote_character = {
+			character = GRE_benizelos_roufos
+			ideology = constit_monarch
+		}
+	}
+	else = {
+		GRE_dimitrios_voulgaris = { set_nationality = GRE }
+		promote_character = {
+			character = GRE_dimitrios_voulgaris
+			ideology = constit_monarch
+		}
+	}
+	country_event = { id = GRE_politics.32 days = 3 }
+}
+
+GRE_riots_quelled_effect = {
+	add_to_variable = { GRE_riots_weekly_stability = 0.001 }
+	force_update_dynamic_modifier = yes
+	custom_effect_tooltip = GRE_riots_quelled_tt
+	if = {
+		limit = {
+			has_country_flag = GRE_riots_quelled_athens_flag
+			has_country_flag = GRE_riots_quelled_peloponnese_flag
+			has_country_flag = GRE_riots_quelled_central_greece_flag
+		}
+		remove_dynamic_modifier = { modifier = dynmod_GRE_riots }
+		clr_country_flag = GRE_riots_active_flag
+		clear_variable = GRE_riots_weekly_stability
+	}
+}
+
+GRE_defeat_royal_resistance_effect = {
+	if = {
+		limit = {
+			event_target:GRE_royal_resistance = {
+				exists = yes
+				is_ai = no
+			}
+		}
+		change_tag_from = event_target:GRE_royal_resistance
+	}
+	if = {
+		limit = { event_target:GRE_royal_resistance = { exists = yes } }
+		annex_country = {
+			target = event_target:GRE_royal_resistance
+			transfer_troops = yes
+		}
+	}
+	country_event = { id = greece.3 }
+}
