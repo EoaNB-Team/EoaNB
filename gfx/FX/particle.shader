@@ -49,7 +49,6 @@ PixelShader =
 	}
 }
 
-
 VertexStruct VS_INPUT_SIMPLEPARTICLE
 {
 	float2 vUV0			: TEXCOORD0;
@@ -66,7 +65,6 @@ VertexStruct VS_OUTPUT_SIMPLEPARTICLE
 	float3 vPos			: TEXCOORD1;
 	float4 vColor		: COLOR;
 };
-
 
 ConstantBuffer( 1, 32 )
 {
@@ -85,7 +83,6 @@ ConstantBuffer( 3, 40 )
 	float	vLocalTime;
 };
 
-
 VertexShader =
 {
 	MainCode VertexSimpleParticle
@@ -93,9 +90,7 @@ VertexShader =
 		VS_OUTPUT_SIMPLEPARTICLE main( const VS_INPUT_SIMPLEPARTICLE v )
 		{
 		  	VS_OUTPUT_SIMPLEPARTICLE Out;
-
 			float2 offset = ( v.vUV0 - 0.5f ) * v.vPosSize.w * Scale.x;
-
 			#ifdef NO_BILLBOARD
 				float2 vSinCos;
 
@@ -114,7 +109,6 @@ VertexShader =
 				// R = R0 * ( R1 * R2 ), so R * v is R0 * ( R1 * ( R2 * v ) ): three matrix-vector products instead of two matrix-matrix products and one matrix-vector product ( same result, far fewer operations )
 				float3 vOffset = float3( offset.x, offset.y, 0 );
 				vOffset = mul( R0, mul( R1, mul( R2, vOffset ) ) );
-
 				float3 vScaledPos = v.vPosSize.xyz * Scale.y;
 				float3 vNewPos = float3( vScaledPos.x + vOffset.x, vScaledPos.y + vOffset.y, vScaledPos.z + vOffset.z );
 				float3 WorldPosition = mul( InstanceWorldMatrix, float4( vNewPos, 1.0 ) ).xyz;
@@ -128,16 +122,12 @@ VertexShader =
 				float3 vScaledPos = v.vPosSize.xyz * Scale.y;
 				float3 WorldPosition = mul( InstanceWorldMatrix, float4( vScaledPos, 1.0 ) ).xyz;
 			#endif
-
 			Out.vPos = WorldPosition;
 			Out.vPosition = mul( ViewProjectionMatrix, float4( WorldPosition, 1.0 ) );		
-
 			#ifndef NO_BILLBOARD
 				Out.vPosition.xy += offset * float2( ProjectionMatrix[0][0], ProjectionMatrix[1][1] );
 			#endif
-
 			Out.vColor = ToLinear(v.vColor);
-
 			float2 tmpUV = float2( v.vUV0.x, 1.0f - v.vUV0.y );
 			Out.vUV0 = HalfPixelWH_RowsCols.xy + ( v.vTile.xy + tmpUV ) / HalfPixelWH_RowsCols.zw - HalfPixelWH_RowsCols.xy * 2.0f * tmpUV;
 			return Out;
@@ -149,38 +139,39 @@ PixelShader =
 {
 	MainCode PixelSimpleParticle
 	[[
+		//#define PARTICLE_SHADOWS
+		//#define PARTICLE_CAMERA_POINTLIGHT
 		float4 main( VS_OUTPUT_SIMPLEPARTICLE In ) : PDX_COLOR
 		{
 			float4 vColor = tex2D( DiffuseMap, In.vUV0 ) * In.vColor;
-
+			#if OPT_PARTICLE_DISCARD && !defined( PARTICLE_PREMULTIPLIED ) // SRC_ALPHA blending ( alpha blend and additive ): at an alpha of ~0 the pixel changes nothing, so it is dropped before any of the work below and without the blend read-modify-write.
+				clip( vColor.a - PARTICLE_DISCARD_ALPHA > 0.0f ? 1.0f : -1.0f );
+			#endif
 			#if defined(PARTICLE_SHADOWS) || defined(PARTICLE_CAMERA_POINTLIGHT)
 				float3 diffuse = vColor.rgb;
 			#endif
-
 			#ifdef PARTICLE_SHADOWS
 				float fShadowTerm = CalculateShadowCascaded(In.vPos, ShadowMap);	
 				float3 sunIntensity = LightDiffuse_Intensity.rgb * LightDiffuse_Intensity.a * fShadowTerm;
 				vColor.rgb = saturate((AmbientLight(normalize(float3(1,1,0))) + sunIntensity) * diffuse) * HdrRange;
 			#endif
-
 			#ifdef PARTICLE_CAMERA_POINTLIGHT
 				PointLight cameraPointlight = GetPointLight(CameraLightPosRadius, CameraLightColorFalloff);
 				float3 posToLight = cameraPointlight._Position - In.vPos;
 				float lightDistance = length(posToLight);
-
 				float lightIntensity = cameraPointlight._Color * saturate((cameraPointlight._Radius - lightDistance) / cameraPointlight._Falloff);// * 0.3;
 				vColor.rgb += lightIntensity * diffuse * HdrRange;
 			#endif
-
 			#ifdef FOG
 				vColor.rgb = ApplyDistanceFog( vColor.rgb, In.vPos );
 			#endif
-
+			#if OPT_PARTICLE_DISCARD && defined( PARTICLE_PREMULTIPLIED ) // Premultiplied blending ( ONE, INV_SRC_ALPHA ) also adds the colour, so only a result that is ~0 in every channel ( after fog, which can add colour at alpha 0 ) leaves the picture unchanged.
+				clip( dot( vColor, vColor ) - PARTICLE_DISCARD_ALPHA * PARTICLE_DISCARD_ALPHA > 0.0f ? 1.0f : -1.0f );
+			#endif
 			return vColor;
 		}
 	]]
 }
-
 
 BlendState BlendState
 {
@@ -205,7 +196,6 @@ BlendState BlendStatePreAlphaBlend
 	DestBlend = "INV_SRC_ALPHA"
 	WriteMask = "RED|GREEN|BLUE"
 }
-
 
 RasterizerState RasterizerState
 {
@@ -233,7 +223,7 @@ Effect ParticlePreAlphaBlend
 	VertexShader = "VertexSimpleParticle"
 	PixelShader = "PixelSimpleParticle"
 	BlendState = "BlendStatePreAlphaBlend"
-	Defines = { "FOG" }
+	Defines = { "FOG" "PARTICLE_PREMULTIPLIED" }
 }
 
 Effect ParticleAdditive
@@ -257,7 +247,7 @@ Effect ParticlePreAlphaBlendNoBillboard
 	PixelShader = "PixelSimpleParticle"
 	BlendState = "BlendStatePreAlphaBlend"
 	RasterizerState = "RasterizerStateNoCulling"
-	Defines = { "NO_BILLBOARD" "FOG" }
+	Defines = { "NO_BILLBOARD" "FOG" "PARTICLE_PREMULTIPLIED" }
 }
 
 Effect ParticleAdditiveNoBillboard
