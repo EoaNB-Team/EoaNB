@@ -536,7 +536,7 @@ focus_tree = {
 		cost = 35
 		relative_position_id = SRS_free_from_britain
 
-		ai_will_do = { factor = 1 modifier = { factor = 0 SRS_ai_path_empire_any = yes } modifier = { factor = 50 SRS_ai_path_federation = yes } modifier = { factor = 50 SRS_ai_path_commonwealth = yes } }
+		ai_will_do = { factor = 1 modifier = { factor = 0 SRS_ai_path_empire_any = yes } modifier = { factor = 50 SRS_ai_path_federation = yes } modifier = { factor = 50 SRS_ai_path_commonwealth = yes } modifier = { factor = 50 SRS_ai_path_conservative = yes } }
 		prerequisite = { focus = SRS_new_path }
 		mutually_exclusive = { focus = SRS_empire }
 		x = -2
@@ -554,7 +554,7 @@ focus_tree = {
 		cost = 35
 		relative_position_id = SRS_free_from_britain
 
-		ai_will_do = { factor = 1 modifier = { factor = 0 SRS_ai_path_federation = yes } modifier = { factor = 0 SRS_ai_path_commonwealth = yes } modifier = { factor = 50 SRS_ai_path_empire_any = yes } }
+		ai_will_do = { factor = 1 modifier = { factor = 0 SRS_ai_path_federation = yes } modifier = { factor = 0 SRS_ai_path_commonwealth = yes } modifier = { factor = 50 SRS_ai_path_empire_any = yes } modifier = { factor = 0 SRS_ai_path_conservative = yes } }
 		prerequisite = { focus = SRS_new_path }
 		mutually_exclusive = { focus = SRS_confedracy }
 		x = 2
@@ -2304,6 +2304,382 @@ focus_tree = {
 			add_stability = 0.1
 			set_temp_variable = { eoanb_prestige_change = 5 }
 			eoanb_change_prestige_score = yes
+		}
+	}
+
+
+###########################
+### Government of Hindustan ###
+###########################
+# Liberal (proto-Congress) and conservative (princes and zamindars) paths. Events in events/srs_politics_events.txt
+
+	focus = {
+		id = SRS_pol_question_of_government
+		icon = GFX_focus_government_legislation
+		x = 84
+		y = 0
+		cost = 35
+
+		ai_will_do = { factor = 5 }
+
+		available = {
+			has_completed_focus = SRS_form_cabinet
+		}
+
+		completion_reward = {
+			add_political_power = 50
+		}
+	}
+
+	focus = {
+		id = SRS_pol_national_assembly
+		icon = GFX_Focus_Ideology_Support_Democracy
+		relative_position_id = SRS_pol_question_of_government
+		x = -3
+		y = 1
+		cost = 70
+
+		ai_will_do = { factor = 5 modifier = { factor = 0 SRS_ai_path_empire_any = yes } modifier = { factor = 0 SRS_ai_path_federation = yes } modifier = { factor = 0 SRS_ai_path_conservative = yes } modifier = { factor = 50 SRS_ai_path_liberal = yes } modifier = { factor = 50 SRS_ai_path_commonwealth = yes } }
+
+		prerequisite = { focus = SRS_pol_question_of_government }
+		mutually_exclusive = { focus = SRS_pol_durbar_compact }
+
+		completion_reward = {
+			set_politics = { ruling_party = ideology_social_liberalism elections_allowed = yes }
+			add_popularity = { ideology = ideology_social_liberalism popularity = 0.15 }
+			promote_character = SRS_gopal_hari_deshmukh
+			if = { limit = { has_idea = no_elections } swap_ideas = { remove_idea = no_elections add_idea = landed_voting } }
+			add_timed_idea = { idea = SRS_idea_national_assembly days = 730 }
+			add_stability = -0.05
+		}
+	}
+
+	focus = {
+		id = SRS_pol_native_associations
+		icon = GFX_goal_generic_propaganda
+		relative_position_id = SRS_pol_question_of_government
+		x = -4
+		y = 2
+		cost = 35
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_national_assembly }
+
+		completion_reward = {
+			add_political_power = 50
+			add_popularity = { ideology = ideology_social_liberalism popularity = 0.05 }
+		}
+	}
+
+	focus = {
+		id = SRS_pol_equality_before_law
+		icon = GFX_Focus_Law_plebicite
+		relative_position_id = SRS_pol_question_of_government
+		x = -2
+		y = 2
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_national_assembly }
+
+		completion_reward = {
+			if = { limit = { has_idea = national_supremacy } swap_ideas = { remove_idea = national_supremacy add_idea = limited_equality } }
+			if = { limit = { has_idea = appointed_courts } swap_ideas = { remove_idea = appointed_courts add_idea = quasi_jury_courts } }
+			add_stability = -0.03
+		}
+	}
+
+	focus = {
+		id = SRS_pol_drain_of_wealth
+		icon = GFX_goal_generic_positive_trade_relations
+		relative_position_id = SRS_pol_question_of_government
+		x = -4
+		y = 3
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_native_associations }
+
+		completion_reward = {
+			add_ideas = SRS_idea_swadeshi_economics
+		}
+	}
+
+	focus = {
+		id = SRS_pol_abolish_bondage
+		icon = GFX_Focus_Ideology_Support_Liberty
+		relative_position_id = SRS_pol_question_of_government
+		x = -2
+		y = 3
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_equality_before_law }
+
+		completion_reward = {
+			if = { limit = { has_idea = slavery_legal } swap_ideas = { remove_idea = slavery_legal add_idea = slavery_banned } }
+			if = { limit = { has_idea = serfdom } swap_ideas = { remove_idea = serfdom add_idea = farmer_owned_land } }
+			if = { limit = { has_idea = legal_child_labour } swap_ideas = { remove_idea = legal_child_labour add_idea = restricted_child_labour } }
+			add_stability = -0.05
+			add_popularity = { ideology = ideology_social_liberalism popularity = 0.05 }
+		}
+	}
+
+	focus = {
+		id = SRS_pol_civil_service_exams
+		icon = GFX_focus_government_legislation
+		relative_position_id = SRS_pol_question_of_government
+		x = -4
+		y = 4
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_drain_of_wealth }
+
+		completion_reward = {
+			add_ideas = SRS_idea_civil_service_exams
+		}
+	}
+
+	focus = {
+		id = SRS_pol_universities
+		icon = GFX_goal_generic_scientific_exchange
+		relative_position_id = SRS_pol_question_of_government
+		x = -2
+		y = 4
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_abolish_bondage }
+		available = {
+			num_of_civilian_factories > 9
+		}
+
+		completion_reward = {
+			if = { limit = { has_idea = private_education } swap_ideas = { remove_idea = private_education add_idea = public_schooling_system } }
+			add_research_slot = 1
+		}
+	}
+
+	focus = {
+		id = SRS_pol_neither_temple_nor_mosque
+		icon = GFX_Focus_Islam_Holy_Quran
+		relative_position_id = SRS_pol_question_of_government
+		x = -3
+		y = 5
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_civil_service_exams }
+		prerequisite = { focus = SRS_pol_universities }
+
+		completion_reward = {
+			if = { limit = { has_idea = state_religion } swap_ideas = { remove_idea = state_religion add_idea = freedom_of_religion } }
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = SRS_pol_national_congress
+		icon = GFX_Focus_the_world_stage
+		relative_position_id = SRS_pol_question_of_government
+		x = -3
+		y = 6
+		cost = 90
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_neither_temple_nor_mosque }
+		available = {
+			has_government = ideology_social_liberalism
+		}
+
+		completion_reward = {
+			if = { limit = { has_idea = landed_voting } swap_ideas = { remove_idea = landed_voting add_idea = weighted_wealth_voting } }
+			add_ideas = SRS_idea_national_congress
+			country_event = { id = srs_politics.5 days = 7 }
+		}
+	}
+
+	focus = {
+		id = SRS_pol_durbar_compact
+		icon = GFX_goal_focus_princely_local_governments
+		relative_position_id = SRS_pol_question_of_government
+		x = 3
+		y = 1
+		cost = 70
+
+		ai_will_do = { factor = 5 modifier = { factor = 0 SRS_ai_path_liberal = yes } modifier = { factor = 0 SRS_ai_path_commonwealth = yes } modifier = { factor = 50 SRS_ai_path_conservative = yes } modifier = { factor = 50 SRS_ai_path_empire_any = yes } modifier = { factor = 50 SRS_ai_path_federation = yes } }
+
+		prerequisite = { focus = SRS_pol_question_of_government }
+		mutually_exclusive = { focus = SRS_pol_national_assembly }
+
+		completion_reward = {
+			set_politics = { ruling_party = traditional_conservatism elections_allowed = yes }
+			add_popularity = { ideology = traditional_conservatism popularity = 0.15 }
+			promote_character = SRS_dinkar_rao
+			if = { limit = { has_idea = no_elections } swap_ideas = { remove_idea = no_elections add_idea = landed_voting } }
+			add_ideas = SRS_idea_durbar_compact
+			custom_effect_tooltip = SRS_pol_durbar_compact_tt
+		}
+	}
+
+	focus = {
+		id = SRS_pol_permanent_settlement
+		icon = GFX_goal_generic_positive_trade_relations
+		relative_position_id = SRS_pol_question_of_government
+		x = 2
+		y = 2
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_durbar_compact }
+
+		completion_reward = {
+			if = { limit = { has_idea = serfdom } swap_ideas = { remove_idea = serfdom add_idea = tenant_farmers } }
+			add_ideas = SRS_idea_zamindari_settlement
+		}
+	}
+
+	focus = {
+		id = SRS_pol_chamber_of_princes
+		icon = GFX_Focus_Ideology_Liberal_comprimise
+		relative_position_id = SRS_pol_question_of_government
+		x = 4
+		y = 2
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_durbar_compact }
+
+		completion_reward = {
+			every_country = {
+				limit = {
+					SRS_pol_is_indian_prince = yes
+					NOT = { has_war_with = SRS }
+					OR = { is_subject = no is_subject_of = SRS }
+				}
+				country_event = { id = srs_politics.1 days = 3 }
+			}
+			custom_effect_tooltip = SRS_pol_chamber_of_princes_tt
+		}
+	}
+
+	focus = {
+		id = SRS_pol_zamindari_levies
+		icon = GFX_goal_generic_army_doctrines
+		relative_position_id = SRS_pol_question_of_government
+		x = 2
+		y = 3
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_permanent_settlement }
+
+		completion_reward = {
+			add_ideas = SRS_idea_zamindari_levies
+			add_manpower = 10000
+		}
+	}
+
+	focus = {
+		id = SRS_pol_princely_autonomy
+		icon = GFX_goal_generic_major_alliance
+		relative_position_id = SRS_pol_question_of_government
+		x = 4
+		y = 3
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_chamber_of_princes }
+
+		completion_reward = {
+			every_country = {
+				limit = { is_subject_of = SRS SRS_pol_is_indian_prince = yes }
+				add_opinion_modifier = { target = SRS modifier = SRS_pol_princely_partner }
+			}
+			every_country = {
+				limit = { is_subject = no SRS_pol_is_indian_prince = yes NOT = { has_war_with = SRS } }
+				SRS = { give_guarantee = PREV }
+			}
+			add_stability = 0.05
+		}
+	}
+
+	focus = {
+		id = SRS_pol_personal_laws
+		icon = GFX_Focus_Islam_Holy_Quran
+		relative_position_id = SRS_pol_question_of_government
+		x = 2
+		y = 4
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_zamindari_levies }
+
+		completion_reward = {
+			if = { limit = { has_idea = appointed_courts } swap_ideas = { remove_idea = appointed_courts add_idea = aristocratic_courts } }
+			add_ideas = SRS_idea_personal_laws
+		}
+	}
+
+	focus = {
+		id = SRS_pol_provincial_diets
+		icon = GFX_focus_government_legislation
+		relative_position_id = SRS_pol_question_of_government
+		x = 4
+		y = 4
+		cost = 70
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_princely_autonomy }
+
+		completion_reward = {
+			add_ideas = SRS_idea_provincial_diets
+		}
+	}
+
+	focus = {
+		id = SRS_pol_federal_constitution
+		icon = GFX_Focus_the_world_stage
+		relative_position_id = SRS_pol_question_of_government
+		x = 3
+		y = 5
+		cost = 90
+
+		ai_will_do = { 5 }
+
+		prerequisite = { focus = SRS_pol_personal_laws }
+		prerequisite = { focus = SRS_pol_provincial_diets }
+		available = {
+			has_government = traditional_conservatism
+		}
+
+		completion_reward = {
+			swap_ideas = { remove_idea = SRS_idea_durbar_compact add_idea = SRS_idea_federal_compact }
+			if = {
+				limit = { NOT = { has_completed_focus = SRS_empire } }
+				set_cosmetic_tag = SRS_Federation
+			}
+			every_country = {
+				limit = { is_subject_of = SRS SRS_pol_is_indian_prince = yes }
+				SRS = { set_autonomy = { target = PREV autonomy_state = autonomy_confederation_member } }
+			}
+			add_political_power = 100
+			custom_effect_tooltip = SRS_pol_federal_constitution_tt
 		}
 	}
 

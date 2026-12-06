@@ -1,0 +1,136 @@
+add_namespace = srs_politics
+
+# Government of Hindustan paths for the Sepoy state
+# .1 Chamber of Princes invitation (to a prince), .2 accepted / .3 refused (to SRS)
+# .5 moderates and extremists (liberal capstone)
+# .10 liberal succession (Deshmukh to Mehta), .11 conservative succession (Dinkar Rao to Tagore)
+
+country_event = { # An invitation to the Chamber of Princes
+	id = srs_politics.1
+	title = srs_politics.1.t
+	desc = srs_politics.1.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = { # Take our seat
+		name = srs_politics.1.a
+		ai_chance = {
+			base = 60
+			modifier = { factor = 2 is_subject_of = FROM }
+			modifier = { factor = 0.5 has_opinion = { target = FROM value < 0 } }
+		}
+		if = {
+			limit = { is_subject = no }
+			FROM = { puppet = ROOT }
+		}
+		FROM = { set_autonomy = { target = ROOT autonomy_state = autonomy_confederation_member } }
+		add_opinion_modifier = { target = FROM modifier = SRS_pol_princely_partner }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_pol_princely_partner }
+			country_event = { id = srs_politics.2 days = 1 }
+		}
+	}
+	option = { # Our throne answers to no chamber
+		name = srs_politics.1.b
+		ai_chance = { base = 40 }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_pol_princely_snub }
+			country_event = { id = srs_politics.3 days = 1 }
+		}
+	}
+}
+
+country_event = { # A prince takes his seat
+	id = srs_politics.2
+	title = srs_politics.2.t
+	desc = srs_politics.2.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_politics.2.a
+		add_stability = 0.02
+	}
+}
+
+country_event = { # A prince refuses
+	id = srs_politics.3
+	title = srs_politics.3.t
+	desc = srs_politics.3.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_politics.3.a
+		add_political_power = -10
+	}
+}
+
+country_event = { # Moderates and extremists
+	id = srs_politics.5
+	title = srs_politics.5.t
+	desc = srs_politics.5.d
+	picture = GFX_report_event_generic_read_write
+
+	is_triggered_only = yes
+
+	option = { # The moderates: petitions, councils, patience
+		name = srs_politics.5.a
+		ai_chance = { base = 60 }
+		add_ideas = SRS_idea_congress_moderates
+	}
+	option = { # The extremists: swadeshi and self-reliance
+		name = srs_politics.5.b
+		ai_chance = { base = 40 }
+		add_ideas = SRS_idea_congress_swadeshi
+	}
+}
+
+country_event = { # Lokhitwadi is dead
+	id = srs_politics.10
+	title = srs_politics.10.t
+	desc = srs_politics.10.d
+	picture = GFX_report_event_generic_read_write
+
+	fire_only_once = yes
+
+	trigger = {
+		tag = SRS
+		date > 1892.10.9
+		has_completed_focus = SRS_pol_national_assembly
+		has_government = ideology_social_liberalism
+	}
+
+	mean_time_to_happen = { days = 1 }
+
+	option = {
+		name = srs_politics.10.a
+		promote_character = SRS_pherozeshah_mehta
+	}
+}
+
+country_event = { # The old Diwan is dead
+	id = srs_politics.11
+	title = srs_politics.11.t
+	desc = srs_politics.11.d
+	picture = GFX_report_event_generic_read_write
+
+	fire_only_once = yes
+
+	trigger = {
+		tag = SRS
+		date > 1896.1.9
+		has_completed_focus = SRS_pol_durbar_compact
+		has_government = traditional_conservatism
+	}
+
+	mean_time_to_happen = { days = 1 }
+
+	option = {
+		name = srs_politics.11.a
+		promote_character = SRS_jotindra_mohan_tagore
+	}
+}
