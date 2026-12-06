@@ -1,0 +1,258 @@
+add_namespace = mughal_diplomacy
+
+# Britain-free diplomacy for the Mughal Empire (SRS after SRS_empire)
+# .1 mission to Kabul (AFG), .2/.3 answer to SRS
+# .5 treaty of Kabul (AFG), .7 Khyber concord alliance (AFG)
+# .10 embassy to Tehran (PER), .12 letters to Constantinople (TUR), .14 envoys to the khanates (BUK KHI KOK)
+# .20 recognition granted, .21 recognition refused (notices to SRS)
+
+country_event = { # A Mughal mission in Kabul
+	id = mughal_diplomacy.1
+	title = mughal_diplomacy.1.t
+	desc = mughal_diplomacy.1.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = { # Receive the envoys
+		name = mughal_diplomacy.1.a
+		ai_chance = {
+			base = 60
+			modifier = { factor = 0.3 has_war_with = SRS }
+		}
+		add_opinion_modifier = { target = FROM modifier = SRS_md_mughal_envoys }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_mughal_envoys }
+			set_country_flag = SRS_md_kabul_friend
+			add_to_variable = { SRS_md_recognitions = 1 }
+			country_event = { id = mughal_diplomacy.2 days = 1 }
+		}
+	}
+	option = { # Send them back through the Khyber
+		name = mughal_diplomacy.1.b
+		ai_chance = { base = 40 }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_spurned_envoys }
+			set_country_flag = SRS_md_kabul_spurned
+			country_event = { id = mughal_diplomacy.3 days = 1 }
+		}
+	}
+}
+
+country_event = { # The Amir receives us
+	id = mughal_diplomacy.2
+	title = mughal_diplomacy.2.t
+	desc = mughal_diplomacy.2.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = {
+		name = mughal_diplomacy.2.a
+		add_political_power = 25
+	}
+}
+
+country_event = { # The Amir turns us away
+	id = mughal_diplomacy.3
+	title = mughal_diplomacy.3.t
+	desc = mughal_diplomacy.3.d
+	picture = GFX_report_event_generic_military_parade
+
+	is_triggered_only = yes
+
+	option = { # Then the Khyber will answer
+		name = mughal_diplomacy.3.a
+		add_war_support = 0.03
+		custom_effect_tooltip = mughal_diplomacy.3.a_tt
+	}
+}
+
+country_event = { # The Treaty of Kabul
+	id = mughal_diplomacy.5
+	title = mughal_diplomacy.5.t
+	desc = mughal_diplomacy.5.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = { # Sign
+		name = mughal_diplomacy.5.a
+		ai_chance = { base = 70 }
+		add_opinion_modifier = { target = FROM modifier = SRS_md_treaty_partners }
+		diplomatic_relation = { country = FROM relation = non_aggression_pact active = yes }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_treaty_partners }
+			set_country_flag = SRS_md_kabul_treaty
+			add_ideas = SRS_idea_khyber_trade
+			country_event = { id = mughal_diplomacy.20 days = 1 }
+		}
+	}
+	option = { # Refuse
+		name = mughal_diplomacy.5.b
+		ai_chance = { base = 30 }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_spurned_envoys }
+			set_country_flag = SRS_md_kabul_spurned
+			clr_country_flag = SRS_md_kabul_friend
+			country_event = { id = mughal_diplomacy.21 days = 1 }
+		}
+	}
+}
+
+country_event = { # The Khyber Concord
+	id = mughal_diplomacy.7
+	title = mughal_diplomacy.7.t
+	desc = mughal_diplomacy.7.d
+	picture = GFX_report_event_generic_sign_treaty1
+
+	is_triggered_only = yes
+
+	option = { # Join
+		name = mughal_diplomacy.7.a
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0.2 is_in_faction = yes }
+		}
+		add_opinion_modifier = { target = FROM modifier = SRS_md_khyber_concord }
+		FROM = { add_opinion_modifier = { target = ROOT modifier = SRS_md_khyber_concord } }
+		if = {
+			limit = {
+				is_in_faction = no
+				FROM = { OR = { is_in_faction = no is_faction_leader = yes } }
+			}
+			FROM = {
+				if = { limit = { is_in_faction = no } create_faction = SRS_khyber_concord_faction }
+				add_to_faction = ROOT
+			}
+		}
+		else = {
+			FROM = { give_guarantee = ROOT }
+			give_military_access = FROM
+		}
+		FROM = { country_event = { id = mughal_diplomacy.20 days = 1 } }
+	}
+	option = { # Stay apart
+		name = mughal_diplomacy.7.b
+		ai_chance = { base = 50 }
+		FROM = { country_event = { id = mughal_diplomacy.21 days = 1 } }
+	}
+}
+
+country_event = { # A Mughal embassy in Tehran
+	id = mughal_diplomacy.10
+	title = mughal_diplomacy.10.t
+	desc = mughal_diplomacy.10.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = { # Recognise the Padshah
+		name = mughal_diplomacy.10.a
+		ai_chance = {
+			base = 60
+			modifier = { factor = 0.5 AFG = { is_in_faction_with = FROM } }
+		}
+		add_opinion_modifier = { target = FROM modifier = SRS_md_mughal_envoys }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_mughal_envoys }
+			set_country_flag = SRS_md_persia_friend
+			add_to_variable = { SRS_md_recognitions = 1 }
+			country_event = { id = mughal_diplomacy.20 days = 1 }
+		}
+	}
+	option = { # Remember Nadir Shah's Delhi instead
+		name = mughal_diplomacy.10.b
+		ai_chance = { base = 40 }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_spurned_envoys }
+			country_event = { id = mughal_diplomacy.21 days = 1 }
+		}
+	}
+}
+
+country_event = { # Letters from the Padshah
+	id = mughal_diplomacy.12
+	title = mughal_diplomacy.12.t
+	desc = mughal_diplomacy.12.d
+	picture = GFX_report_event_generic_read_write
+
+	is_triggered_only = yes
+
+	option = { # Answer with honour
+		name = mughal_diplomacy.12.a
+		ai_chance = {
+			base = 50
+			modifier = { factor = 0.4 ENG = { has_opinion = { target = ROOT value > 49 } } }
+		}
+		add_opinion_modifier = { target = FROM modifier = SRS_md_mughal_envoys }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_mughal_envoys }
+			add_to_variable = { SRS_md_recognitions = 1 }
+			add_stability = 0.03
+			country_event = { id = mughal_diplomacy.20 days = 1 }
+		}
+	}
+	option = { # The Porte will not offend London
+		name = mughal_diplomacy.12.b
+		ai_chance = { base = 50 }
+		FROM = { country_event = { id = mughal_diplomacy.21 days = 1 } }
+	}
+}
+
+country_event = { # Envoys from Delhi reach the khanate
+	id = mughal_diplomacy.14
+	title = mughal_diplomacy.14.t
+	desc = mughal_diplomacy.14.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = { # Welcome them
+		name = mughal_diplomacy.14.a
+		ai_chance = { base = 65 }
+		add_opinion_modifier = { target = FROM modifier = SRS_md_mughal_envoys }
+		FROM = {
+			add_opinion_modifier = { target = ROOT modifier = SRS_md_mughal_envoys }
+			if = {
+				limit = { NOT = { has_country_flag = SRS_md_khanate_friend } }
+				set_country_flag = SRS_md_khanate_friend
+				add_to_variable = { SRS_md_recognitions = 1 }
+			}
+			country_event = { id = mughal_diplomacy.20 days = 1 }
+		}
+	}
+	option = { # Bukhara bows to no one
+		name = mughal_diplomacy.14.b
+		ai_chance = { base = 35 }
+		FROM = { country_event = { id = mughal_diplomacy.21 days = 1 } }
+	}
+}
+
+country_event = { # Our envoys are welcomed
+	id = mughal_diplomacy.20
+	title = mughal_diplomacy.20.t
+	desc = mughal_diplomacy.20.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = {
+		name = mughal_diplomacy.20.a
+		add_political_power = 15
+	}
+}
+
+country_event = { # Our envoys are refused
+	id = mughal_diplomacy.21
+	title = mughal_diplomacy.21.t
+	desc = mughal_diplomacy.21.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = {
+		name = mughal_diplomacy.21.a
+		add_political_power = -10
+	}
+}
