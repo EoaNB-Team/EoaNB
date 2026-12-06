@@ -1,0 +1,185 @@
+# The Raj's pacification after defeating the Sepoys (events/raj_pacification_events.txt)
+
+# Set temp variable unrest_change before calling
+RAJ_change_unrest = {
+	add_to_variable = { RAJ_unrest = unrest_change tooltip = RAJ_unrest_tt }
+	clamp_variable = { var = RAJ_unrest min = 0 max = 100 }
+	RAJ_update_unrest_spirit = yes
+}
+
+RAJ_update_unrest_spirit = {
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { RAJ_unrest > 74 } NOT = { has_idea = RAJ_idea_embers_4 } }
+			remove_ideas = { RAJ_idea_embers_1 RAJ_idea_embers_2 RAJ_idea_embers_3 }
+			add_ideas = RAJ_idea_embers_4
+		}
+		else_if = {
+			limit = { check_variable = { RAJ_unrest > 49 } check_variable = { RAJ_unrest < 75 } NOT = { has_idea = RAJ_idea_embers_3 } }
+			remove_ideas = { RAJ_idea_embers_1 RAJ_idea_embers_2 RAJ_idea_embers_4 }
+			add_ideas = RAJ_idea_embers_3
+		}
+		else_if = {
+			limit = { check_variable = { RAJ_unrest > 24 } check_variable = { RAJ_unrest < 50 } NOT = { has_idea = RAJ_idea_embers_2 } }
+			remove_ideas = { RAJ_idea_embers_1 RAJ_idea_embers_3 RAJ_idea_embers_4 }
+			add_ideas = RAJ_idea_embers_2
+		}
+		else_if = {
+			limit = { check_variable = { RAJ_unrest < 25 } NOT = { has_idea = RAJ_idea_embers_1 } }
+			remove_ideas = { RAJ_idea_embers_2 RAJ_idea_embers_3 RAJ_idea_embers_4 }
+			add_ideas = RAJ_idea_embers_1
+		}
+	}
+}
+
+RAJ_end_pacification = {
+	clr_country_flag = IND_raj_pacification_active
+	set_country_flag = IND_raj_pacification_over
+	remove_ideas = { RAJ_idea_embers_1 RAJ_idea_embers_2 RAJ_idea_embers_3 RAJ_idea_embers_4 }
+}
+
+# Monthly pulse, called from on_monthly_RAJ
+RAJ_pacification_monthly = {
+	if = {
+		limit = { has_country_flag = IND_raj_pacification_active }
+		if = {
+			limit = { has_stability < 0.4 }
+			add_to_variable = { RAJ_unrest = 1 }
+		}
+		else_if = {
+			limit = { has_stability > 0.6 }
+			subtract_from_variable = { RAJ_unrest = 1 }
+		}
+		if = {
+			limit = { has_country_flag = RAJ_police_reorganised }
+			subtract_from_variable = { RAJ_unrest = 1 }
+		}
+		clamp_variable = { var = RAJ_unrest min = 0 max = 100 }
+		RAJ_update_unrest_spirit = yes
+		if = {
+			limit = { check_variable = { RAJ_unrest < 1 } }
+			country_event = raj_pacification.90
+		}
+		else_if = {
+			limit = { date > 1872.1.1 }
+			country_event = raj_pacification.91
+		}
+		else_if = {
+			limit = { NOT = { has_country_flag = RAJ_revolt_cooldown } }
+			set_temp_variable = { revolt_roll = 4 }
+			if = { limit = { check_variable = { RAJ_unrest > 24 } } set_temp_variable = { revolt_roll = 8 } }
+			if = { limit = { check_variable = { RAJ_unrest > 49 } } set_temp_variable = { revolt_roll = 15 } }
+			if = { limit = { check_variable = { RAJ_unrest > 74 } } set_temp_variable = { revolt_roll = 25 } }
+			if = {
+				limit = { check_variable = { revolt_roll = 4 } }
+				random_list = {
+					4 = {
+						set_country_flag = { flag = RAJ_revolt_cooldown days = 45 }
+						RAJ_fire_local_revolt = yes
+					}
+					96 = { }
+				}
+			}
+			if = {
+				limit = { check_variable = { revolt_roll = 8 } }
+				random_list = {
+					8 = {
+						set_country_flag = { flag = RAJ_revolt_cooldown days = 45 }
+						RAJ_fire_local_revolt = yes
+					}
+					92 = { }
+				}
+			}
+			if = {
+				limit = { check_variable = { revolt_roll = 15 } }
+				random_list = {
+					15 = {
+						set_country_flag = { flag = RAJ_revolt_cooldown days = 45 }
+						RAJ_fire_local_revolt = yes
+					}
+					85 = { }
+				}
+			}
+			if = {
+				limit = { check_variable = { revolt_roll = 25 } }
+				random_list = {
+					25 = {
+						set_country_flag = { flag = RAJ_revolt_cooldown days = 45 }
+						RAJ_fire_local_revolt = yes
+					}
+					75 = { }
+				}
+			}
+		}
+	}
+}
+
+RAJ_fire_local_revolt = {
+	random_list = {
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 427 } has_country_flag = RAJ_revolt_recent_bhils } }
+					set_country_flag = { flag = RAJ_revolt_recent_bhils days = 365 }
+					country_event = raj_pacification.10
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 431 } has_country_flag = RAJ_revolt_recent_indigo } }
+					set_country_flag = { flag = RAJ_revolt_recent_indigo days = 365 }
+					country_event = raj_pacification.11
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 435 } has_country_flag = RAJ_revolt_recent_santhals } }
+					set_country_flag = { flag = RAJ_revolt_recent_santhals days = 365 }
+					country_event = raj_pacification.12
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 440 } has_country_flag = RAJ_revolt_recent_kukas } }
+					set_country_flag = { flag = RAJ_revolt_recent_kukas days = 365 }
+					country_event = raj_pacification.13
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 425 } has_country_flag = RAJ_revolt_recent_mappilas } }
+					set_country_flag = { flag = RAJ_revolt_recent_mappilas days = 365 }
+					country_event = raj_pacification.14
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 442 } has_country_flag = RAJ_revolt_recent_mujahideen } }
+					set_country_flag = { flag = RAJ_revolt_recent_mujahideen days = 365 }
+					country_event = raj_pacification.15
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 432 } has_country_flag = RAJ_revolt_recent_jaintia } }
+					set_country_flag = { flag = RAJ_revolt_recent_jaintia days = 365 }
+					country_event = raj_pacification.16
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 438 } has_country_flag = RAJ_revolt_recent_rebel_bands } }
+					set_country_flag = { flag = RAJ_revolt_recent_rebel_bands days = 365 }
+					country_event = raj_pacification.17
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 439 } has_country_flag = RAJ_revolt_recent_taluqdars } }
+					set_country_flag = { flag = RAJ_revolt_recent_taluqdars days = 365 }
+					country_event = raj_pacification.18
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 427 } has_country_flag = RAJ_revolt_recent_deccan_riots } }
+					set_country_flag = { flag = RAJ_revolt_recent_deccan_riots days = 365 }
+					country_event = raj_pacification.19
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 424 } has_country_flag = RAJ_revolt_recent_rampa } }
+					set_country_flag = { flag = RAJ_revolt_recent_rampa days = 365 }
+					country_event = raj_pacification.20
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 436 } has_country_flag = RAJ_revolt_recent_gonds } }
+					set_country_flag = { flag = RAJ_revolt_recent_gonds days = 365 }
+					country_event = raj_pacification.21
+				}
+				10 = {
+					modifier = { factor = 0 OR = { NOT = { owns_state = 429 } has_country_flag = RAJ_revolt_recent_konkan_rebel } }
+					set_country_flag = { flag = RAJ_revolt_recent_konkan_rebel days = 365 }
+					country_event = raj_pacification.22
+				}
+	}
+}
