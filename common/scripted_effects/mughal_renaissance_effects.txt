@@ -1,0 +1,122 @@
+# Mughal Renaissance: national modernization mechanic for the Mughal Empire (SRS after SRS_empire)
+# Variables: SRS_mr_industry / SRS_mr_infra / SRS_mr_institutions (0-100, stage every 20 points),
+# SRS_mr_legitimacy (0-100), SRS_mr_points (economic capacity, spent on development projects).
+
+SRS_mr_start = {
+	set_country_flag = SRS_mr_active
+	set_variable = { SRS_mr_industry = 10 }
+	set_variable = { SRS_mr_infra = 8 }
+	set_variable = { SRS_mr_institutions = 12 }
+	set_variable = { SRS_mr_legitimacy = 35 }
+	set_variable = { SRS_mr_points = 15 }
+	SRS_mr_recalc = yes
+	add_dynamic_modifier = { modifier = SRS_mughal_renaissance }
+}
+
+# set_temp_variable = { mr_amt = X } first
+SRS_mr_add_industry = {
+	add_to_variable = { SRS_mr_industry = mr_amt }
+	clamp_variable = { var = SRS_mr_industry min = 0 max = 100 }
+	custom_effect_tooltip = SRS_mr_add_industry_tt
+	SRS_mr_recalc = yes
+}
+
+# set_temp_variable = { mr_amt = X } first
+SRS_mr_add_infra = {
+	add_to_variable = { SRS_mr_infra = mr_amt }
+	clamp_variable = { var = SRS_mr_infra min = 0 max = 100 }
+	custom_effect_tooltip = SRS_mr_add_infra_tt
+	SRS_mr_recalc = yes
+}
+
+# set_temp_variable = { mr_amt = X } first
+SRS_mr_add_institutions = {
+	add_to_variable = { SRS_mr_institutions = mr_amt }
+	clamp_variable = { var = SRS_mr_institutions min = 0 max = 100 }
+	custom_effect_tooltip = SRS_mr_add_institutions_tt
+	SRS_mr_recalc = yes
+}
+
+# set_temp_variable = { mr_amt = X } first
+SRS_mr_add_legitimacy = {
+	add_to_variable = { SRS_mr_legitimacy = mr_amt }
+	clamp_variable = { var = SRS_mr_legitimacy min = 0 max = 100 }
+	custom_effect_tooltip = SRS_mr_add_legitimacy_tt
+	SRS_mr_recalc = yes
+}
+
+# set_temp_variable = { mr_amt = X } first
+SRS_mr_add_points = {
+	add_to_variable = { SRS_mr_points = mr_amt }
+	clamp_variable = { var = SRS_mr_points min = 0 max = 100 }
+	custom_effect_tooltip = SRS_mr_add_points_tt
+}
+
+SRS_mr_recalc = {
+	set_variable = { SRS_mr_ind_stage = 1 }
+	if = { limit = { check_variable = { SRS_mr_industry > 79 } } set_variable = { SRS_mr_ind_stage = 5 } }
+	else_if = { limit = { check_variable = { SRS_mr_industry > 59 } } set_variable = { SRS_mr_ind_stage = 4 } }
+	else_if = { limit = { check_variable = { SRS_mr_industry > 39 } } set_variable = { SRS_mr_ind_stage = 3 } }
+	else_if = { limit = { check_variable = { SRS_mr_industry > 19 } } set_variable = { SRS_mr_ind_stage = 2 } }
+	set_variable = { SRS_mr_inf_stage = 1 }
+	if = { limit = { check_variable = { SRS_mr_infra > 79 } } set_variable = { SRS_mr_inf_stage = 5 } }
+	else_if = { limit = { check_variable = { SRS_mr_infra > 59 } } set_variable = { SRS_mr_inf_stage = 4 } }
+	else_if = { limit = { check_variable = { SRS_mr_infra > 39 } } set_variable = { SRS_mr_inf_stage = 3 } }
+	else_if = { limit = { check_variable = { SRS_mr_infra > 19 } } set_variable = { SRS_mr_inf_stage = 2 } }
+	set_variable = { SRS_mr_ins_stage = 1 }
+	if = { limit = { check_variable = { SRS_mr_institutions > 79 } } set_variable = { SRS_mr_ins_stage = 5 } }
+	else_if = { limit = { check_variable = { SRS_mr_institutions > 59 } } set_variable = { SRS_mr_ins_stage = 4 } }
+	else_if = { limit = { check_variable = { SRS_mr_institutions > 39 } } set_variable = { SRS_mr_ins_stage = 3 } }
+	else_if = { limit = { check_variable = { SRS_mr_institutions > 19 } } set_variable = { SRS_mr_ins_stage = 2 } }
+	# bonuses read by the SRS_mughal_renaissance dynamic modifier
+	set_variable = { SRS_mr_mod_ind = SRS_mr_ind_stage }
+	multiply_variable = { SRS_mr_mod_ind = 0.02 }
+	set_variable = { SRS_mr_mod_build = SRS_mr_inf_stage }
+	multiply_variable = { SRS_mr_mod_build = 0.03 }
+	set_variable = { SRS_mr_mod_research = SRS_mr_ins_stage }
+	multiply_variable = { SRS_mr_mod_research = 0.02 }
+	set_variable = { SRS_mr_mod_pp = SRS_mr_legitimacy }
+	multiply_variable = { SRS_mr_mod_pp = 0.002 }
+	set_variable = { SRS_mr_mod_stab = SRS_mr_legitimacy }
+	subtract_from_variable = { SRS_mr_mod_stab = 50 }
+	multiply_variable = { SRS_mr_mod_stab = 0.002 }
+	# economic capacity income: industry finances development
+	set_variable = { SRS_mr_income = SRS_mr_ind_stage }
+	add_to_variable = { SRS_mr_income = 2 }
+	if = { limit = { has_country_flag = SRS_mr_irrigation_done } add_to_variable = { SRS_mr_income = 1 } }
+	if = { limit = { has_idea = SRS_idea_mr_commercial_empire } add_to_variable = { SRS_mr_income = 2 } }
+	# infrastructure makes every project cheaper
+	set_variable = { SRS_mr_cost_mult = SRS_mr_inf_stage }
+	multiply_variable = { SRS_mr_cost_mult = -0.08 }
+	add_to_variable = { SRS_mr_cost_mult = 1.08 }
+	set_variable = { SRS_mr_cost_major = 30 }
+	multiply_variable = { SRS_mr_cost_major = SRS_mr_cost_mult }
+	round_variable = SRS_mr_cost_major
+	set_variable = { SRS_mr_cost_minor = 15 }
+	multiply_variable = { SRS_mr_cost_minor = SRS_mr_cost_mult }
+	round_variable = SRS_mr_cost_minor
+	# the agrarian empire industrializes as the average pillar rises
+	set_variable = { SRS_mr_average = SRS_mr_industry }
+	add_to_variable = { SRS_mr_average = SRS_mr_infra }
+	add_to_variable = { SRS_mr_average = SRS_mr_institutions }
+	divide_variable = { SRS_mr_average = 3 }
+	if = {
+		limit = { has_idea = agrarian check_variable = { SRS_mr_average > 39 } }
+		swap_ideas = { remove_idea = agrarian add_idea = industrializing }
+		custom_effect_tooltip = SRS_mr_now_industrializing_tt
+	}
+	if = {
+		limit = { has_idea = industrializing check_variable = { SRS_mr_average > 74 } }
+		swap_ideas = { remove_idea = industrializing add_idea = industrialized }
+		custom_effect_tooltip = SRS_mr_now_industrialized_tt
+	}
+	force_update_dynamic_modifier = yes
+}
+
+SRS_mr_monthly = {
+	add_to_variable = { SRS_mr_points = SRS_mr_income }
+	clamp_variable = { var = SRS_mr_points min = 0 max = 100 }
+	SRS_mr_recalc = yes
+}
+
+# build in a list of states if owned; set_temp_variable = { mr_lvl = 1 } not needed, level fixed per call
