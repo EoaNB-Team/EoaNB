@@ -1,0 +1,161 @@
+# Satyashodhak Revolution: the Princely Question
+# A meter of princely and zamindar unrest that the Commonwealth must keep down. If it runs too high the rajas rise.
+# Variables on SRS:
+#   SRS_pu_unrest   0-100, the meter itself
+#   SRS_pu_drift    change in unrest every month (clamped -4 to +5)
+#   SRS_pu_revolts  number of princely revolts so far
+#   SRS_pu_mod_*    values read by the dynamic modifier SRS_pu_princely_unrest
+# Flags: SRS_pu_active (meter running), SRS_pu_settled (meter ended by SRS_pq_the_last_durbar)
+# Change the meter with set_temp_variable = { pu_amt = N } then SRS_pu_add_unrest = yes (or SRS_pu_add_drift)
+
+SRS_pu_start = {
+	set_country_flag = SRS_pu_active
+	set_variable = { SRS_pu_unrest = 25 }
+	set_variable = { SRS_pu_drift = 1.5 }
+	set_variable = { SRS_pu_revolts = 0 }
+	add_dynamic_modifier = { modifier = SRS_pu_princely_unrest }
+	SRS_pu_update = yes
+	custom_effect_tooltip = SRS_pu_start_tt
+}
+
+# pu_amt (temp) is added to the meter; does nothing once the question is settled
+SRS_pu_add_unrest = {
+	if = {
+		limit = { has_country_flag = SRS_pu_active }
+		add_to_variable = { SRS_pu_unrest = pu_amt }
+		clamp_variable = { var = SRS_pu_unrest min = 0 max = 100 }
+		SRS_pu_update = yes
+		if = {
+			limit = { check_variable = { pu_amt > 0 } }
+			custom_effect_tooltip = SRS_pu_unrest_up_tt
+		}
+		else = {
+			custom_effect_tooltip = SRS_pu_unrest_down_tt
+		}
+	}
+}
+
+# pu_amt (temp) is added to the monthly drift
+SRS_pu_add_drift = {
+	if = {
+		limit = { has_country_flag = SRS_pu_active }
+		add_to_variable = { SRS_pu_drift = pu_amt }
+		clamp_variable = { var = SRS_pu_drift min = -4 max = 5 }
+		if = {
+			limit = { check_variable = { pu_amt > 0 } }
+			custom_effect_tooltip = SRS_pu_drift_up_tt
+		}
+		else = {
+			custom_effect_tooltip = SRS_pu_drift_down_tt
+		}
+	}
+}
+
+# Recompute the modifier values: every point of unrest costs 0.2% stability, 0.002 daily political power and 0.15% construction speed
+SRS_pu_update = {
+	set_variable = { SRS_pu_mod_stab = SRS_pu_unrest }
+	multiply_variable = { SRS_pu_mod_stab = -0.002 }
+	set_variable = { SRS_pu_mod_pp = SRS_pu_unrest }
+	multiply_variable = { SRS_pu_mod_pp = -0.002 }
+	set_variable = { SRS_pu_mod_build = SRS_pu_unrest }
+	multiply_variable = { SRS_pu_mod_build = -0.0015 }
+	# a disciplined Commonwealth Army halves the political cost
+	if = {
+		limit = { has_idea = SRS_idea_commonwealth_army }
+		multiply_variable = { SRS_pu_mod_pp = 0.5 }
+	}
+}
+
+SRS_pu_monthly = {
+	add_to_variable = { SRS_pu_unrest = SRS_pu_drift }
+	clamp_variable = { var = SRS_pu_unrest min = 0 max = 100 }
+	SRS_pu_update = yes
+
+	# the warning clears once the meter falls back
+	if = {
+		limit = { has_country_flag = SRS_pu_warned check_variable = { SRS_pu_unrest < 60 } }
+		clr_country_flag = SRS_pu_warned
+	}
+
+	if = {
+		limit = { NOT = { has_country_flag = SRS_pu_revolt_cooldown } check_variable = { SRS_pu_unrest > 89.9 } }
+		SRS_pu_trigger_revolt = yes
+	}
+	else_if = {
+		limit = { NOT = { has_country_flag = SRS_pu_revolt_cooldown } check_variable = { SRS_pu_unrest > 74.9 } }
+		if = {
+			limit = { NOT = { has_country_flag = SRS_pu_warned } }
+			set_country_flag = SRS_pu_warned
+			country_event = { id = srs_princely.5 days = 1 }
+		}
+		else = {
+			random = {
+				chance = 15
+				SRS_pu_trigger_revolt = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { NOT = { has_country_flag = SRS_pu_incident_cooldown } check_variable = { SRS_pu_unrest > 39.9 } }
+		random = {
+			chance = 12
+			set_country_flag = { flag = SRS_pu_incident_cooldown days = 90 }
+			random_list = {
+				35 = { country_event = { id = srs_princely.2 days = 1 } }
+				35 = { country_event = { id = srs_princely.3 days = 1 } }
+				30 = {
+					modifier = { factor = 2 check_variable = { SRS_pu_unrest > 59.9 } }
+					country_event = { id = srs_princely.4 days = 1 }
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { NOT = { has_country_flag = SRS_pu_incident_cooldown } check_variable = { SRS_pu_unrest < 15 } }
+		random = {
+			chance = 6
+			set_country_flag = { flag = SRS_pu_incident_cooldown days = 180 }
+			country_event = { id = srs_princely.9 days = 1 }
+		}
+	}
+}
+
+SRS_pu_trigger_revolt = {
+	set_country_flag = { flag = SRS_pu_revolt_cooldown days = 730 }
+	country_event = { id = srs_princely.6 days = 1 }
+}
+
+# Called from srs_princely.6: a princely subject breaks away, or the princes and zamindars raise a civil war
+SRS_pu_start_revolt = {
+	add_to_variable = { SRS_pu_revolts = 1 }
+	if = {
+		limit = { any_subject_country = { SRS_pol_is_indian_prince = yes } }
+		random_subject_country = {
+			limit = { SRS_pol_is_indian_prince = yes }
+			ROOT = { end_puppet = PREV }
+			add_manpower = 10000
+			declare_war_on = { target = ROOT type = annex_everything }
+		}
+		custom_effect_tooltip = SRS_pu_revolt_subject_tt
+	}
+	else_if = {
+		limit = { check_variable = { SRS_pu_unrest > 94.9 } }
+		start_civil_war = { ideology = autocracy size = 0.25 }
+		custom_effect_tooltip = SRS_pu_revolt_civil_war_tt
+	}
+	else = {
+		start_civil_war = { ideology = autocracy size = 0.15 }
+		custom_effect_tooltip = SRS_pu_revolt_civil_war_tt
+	}
+	set_variable = { SRS_pu_unrest = 45 }
+	SRS_pu_update = yes
+	news_event = { id = srs_princely.7 days = 2 }
+}
+
+# Ends the meter for good (focus SRS_pq_the_last_durbar)
+SRS_pu_settle = {
+	clr_country_flag = SRS_pu_active
+	set_country_flag = SRS_pu_settled
+	remove_dynamic_modifier = { modifier = SRS_pu_princely_unrest }
+	custom_effect_tooltip = SRS_pu_settle_tt
+}
