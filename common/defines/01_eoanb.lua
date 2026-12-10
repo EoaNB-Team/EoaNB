@@ -462,7 +462,7 @@ NDefines_Graphics.NMapMode.MAP_MODE_MANPOWER_RANGE_MAX = 1000000
 NDefines.NGraphics.MAX_TRAIN_WAGON_COUNT = 2 -- Default 6. Less wagons per train.
 NDefines.NGraphics.MAPICON_GROUP_PASSES = 5 -- Default 20. Faster UI icon grouping.
 NDefines.NGraphics.TRADE_ROUTE_MAX_LINES = 2 -- Default 6. Less dashed lines in oceans.
-NDefines.NGraphics.GRADIENT_BORDERS_REFRESH_FREQ = 1 -- Default 0.12. Borders repaint less often to reduce stutter.
+NDefines.NGraphics.GRADIENT_BORDERS_REFRESH_FREQ = 0.12 -- Default 0.12. Borders repaint less often to reduce stutter.
 NDefines_Graphics.NGraphics.COMMANDGROUP_PRESET_COLORS_HSV = { -- thanks Better Preset Colors
     00.0/360.0, 0.95, 0.86,
     39.0/360.0, 0.95, 0.86,
