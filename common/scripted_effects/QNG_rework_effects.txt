@@ -179,6 +179,7 @@ QNG_arrive_QNG_charles_gordon = {
 
 QNG_arrive_QNG_frederick_ward = {
 	set_country_flag = QNG_lc_in_QNG_frederick_ward
+	set_country_flag = { flag = QNG_ward_in_command days = 800 value = 1 }
 	add_corps_commander_role = { character = QNG_frederick_ward traits = {  } skill = 3 attack_skill = 3 defense_skill = 2 planning_skill = 1 logistics_skill = 1 }
 }
 
@@ -364,7 +365,18 @@ QNG_character_lifecycle = {
 	if = { limit = { date > 1895.6.1 NOT = { has_country_flag = QNG_lc_done_QNG_tang_jingsong } } set_country_flag = QNG_lc_done_QNG_tang_jingsong if = { limit = { has_character = QNG_tang_jingsong } retire_character = QNG_tang_jingsong } }
 	if = { limit = { date > 1862.1.1 date < 1864.6.1 } if = { limit = { NOT = { has_country_flag = QNG_lc_in_QNG_charles_gordon } NOT = { has_country_flag = QNG_lc_done_QNG_charles_gordon } } QNG_arrive_QNG_charles_gordon = yes } }
 	if = { limit = { date > 1864.6.1 NOT = { has_country_flag = QNG_lc_done_QNG_charles_gordon } } set_country_flag = QNG_lc_done_QNG_charles_gordon if = { limit = { has_character = QNG_charles_gordon } retire_character = QNG_charles_gordon } }
-	if = { limit = { date > 1862.9.21 NOT = { has_country_flag = QNG_lc_done_QNG_frederick_ward } } set_country_flag = QNG_lc_done_QNG_frederick_ward if = { limit = { has_character = QNG_frederick_ward } retire_character = QNG_frederick_ward } }
+	if = {
+		limit = {
+			date > 1862.9.21
+			NOT = { has_country_flag = QNG_lc_done_QNG_frederick_ward }
+			OR = {
+				AND = { has_country_flag = QNG_lc_in_QNG_frederick_ward NOT = { has_country_flag = QNG_ward_in_command } }
+				AND = { NOT = { has_country_flag = QNG_lc_in_QNG_frederick_ward } date > 1865.1.1 }
+			}
+		}
+		set_country_flag = QNG_lc_done_QNG_frederick_ward
+		if = { limit = { has_character = QNG_frederick_ward } retire_character = QNG_frederick_ward }
+	}
 	if = { limit = { date > 1882.1.1 date < 1916.6.6 } if = { limit = { NOT = { has_country_flag = QNG_lc_in_QNG_yuan_shikai } NOT = { has_country_flag = QNG_lc_done_QNG_yuan_shikai } } QNG_arrive_QNG_yuan_shikai = yes } }
 	if = { limit = { date > 1916.6.6 NOT = { has_country_flag = QNG_lc_done_QNG_yuan_shikai } } set_country_flag = QNG_lc_done_QNG_yuan_shikai if = { limit = { has_character = QNG_yuan_shikai } retire_character = QNG_yuan_shikai } }
 	if = { limit = { date > 1896.1.12 NOT = { has_country_flag = QNG_lc_done_QNG_liu_mingchuan } } set_country_flag = QNG_lc_done_QNG_liu_mingchuan if = { limit = { has_character = QNG_liu_mingchuan } retire_character = QNG_liu_mingchuan } }
@@ -746,7 +758,7 @@ QNG_official_leaves_office = {
 		limit = { QNG_tmp_official_holds_office = yes }
 		set_variable = { QNG_evt_off = QNG_tmp_off }
 		QNG_vacate_official = yes
-		if = { limit = { is_ai = no } country_event = { id = qng_gov.1 } }
+		if = { limit = { is_ai = no has_country_flag = QNG_gov_unlocked } country_event = { id = qng_gov.1 } }
 	}
 }
 
@@ -2032,7 +2044,7 @@ QNG_mechanics_init = {
 	set_variable = { QNG_grain_need = 1000 }
 	set_variable = { QNG_harvest_malus = 0 }
 	set_variable = { QNG_famine_severity = 0 }
-	add_dynamic_modifier = { modifier = QNG_economy_dynamic_modifier }
+	QNG_ensure_economy_modifier = yes
 	add_dynamic_modifier = { modifier = QNG_famine_dynamic_modifier }
 	add_dynamic_modifier = { modifier = QNG_law_dynamic_modifier }
 	country_event = { id = qng_mech.1 days = 51 }
@@ -2251,19 +2263,26 @@ QNG_add_cash_crops = {
 }
 QNG_add_monthly_income = {
 	custom_effect_tooltip = QNG_add_monthly_income_tt
-	hidden_effect = { add_to_variable = { QNG_econ_income = QNG_delta } QNG_mechanics_update = yes }
+	hidden_effect = { QNG_ensure_economy_modifier = yes add_to_variable = { QNG_econ_income = QNG_delta } QNG_mechanics_update = yes }
 }
 QNG_add_tax_modifier = {
 	custom_effect_tooltip = QNG_add_tax_modifier_tt
-	hidden_effect = { add_to_variable = { QNG_econ_tax = QNG_delta } }
+	hidden_effect = { QNG_ensure_economy_modifier = yes add_to_variable = { QNG_econ_tax = QNG_delta } }
 }
 QNG_add_research_modifier = {
 	custom_effect_tooltip = QNG_add_research_modifier_tt
-	hidden_effect = { add_to_variable = { QNG_econ_research = QNG_delta } }
+	hidden_effect = { QNG_ensure_economy_modifier = yes add_to_variable = { QNG_econ_research = QNG_delta } }
 }
 QNG_add_naval_xp_daily = {
 	custom_effect_tooltip = QNG_add_naval_xp_tt
-	hidden_effect = { add_to_variable = { QNG_naval_xp = QNG_delta } }
+	hidden_effect = { QNG_ensure_economy_modifier = yes add_to_variable = { QNG_naval_xp = QNG_delta } }
+}
+
+QNG_ensure_economy_modifier = {
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = QNG_economy_dynamic_modifier } } }
+		add_dynamic_modifier = { modifier = QNG_economy_dynamic_modifier }
+	}
 }
 
 QNG_roll_floods = {
@@ -3600,6 +3619,24 @@ QNG_variant_fuan = {
 	}
 }
 
+QNG_remove_rebellion_spirits = {
+	if = { limit = { has_idea = QNG_idea_han_nationalism } remove_ideas = QNG_idea_han_nationalism }
+	if = { limit = { has_idea = QNG_idea_ready_for_battle } remove_ideas = QNG_idea_ready_for_battle }
+	if = { limit = { has_idea = QNG_cat_siege_lines } remove_ideas = QNG_cat_siege_lines }
+	if = { limit = { has_idea = QNG_campaign_against_taiping } remove_ideas = QNG_campaign_against_taiping }
+	if = { limit = { has_idea = QNG_campaign_against_taiping1 } remove_ideas = QNG_campaign_against_taiping1 }
+	if = { limit = { has_idea = QNG_campaign_against_taiping2 } remove_ideas = QNG_campaign_against_taiping2 }
+	if = { limit = { has_idea = QNG_campaign_against_taiping3 } remove_ideas = QNG_campaign_against_taiping3 }
+	if = { limit = { has_idea = QNG_campaign_against_taiping4 } remove_ideas = QNG_campaign_against_taiping4 }
+	if = { limit = { has_idea = QNG_cat_offensive } remove_ideas = QNG_cat_offensive }
+	if = { limit = { has_idea = QNG_cat_death_blow } remove_ideas = QNG_cat_death_blow }
+	if = { limit = { has_idea = QNG_cat_assault } remove_ideas = QNG_cat_assault }
+	if = { limit = { has_idea = QNG_cat_speed } remove_ideas = QNG_cat_speed }
+	if = { limit = { has_idea = QNG_cat_defence } remove_ideas = QNG_cat_defence }
+	if = { limit = { has_idea = QNG_cat_entrench } remove_ideas = QNG_cat_entrench }
+	if = { limit = { has_idea = QNG_cat_anqing_supply } remove_ideas = QNG_cat_anqing_supply }
+}
+
 QNG_rework_monthly = {
 	QNG_character_lifecycle = yes
 	if = {
@@ -3633,14 +3670,12 @@ QNG_rework_monthly = {
 	if = {
 		limit = { QNG_taiping_defeated = yes NOT = { has_country_flag = QNG_taiping_war_ended } }
 		set_country_flag = QNG_taiping_war_ended
-		if = { limit = { has_idea = QNG_idea_han_nationalism } remove_ideas = QNG_idea_han_nationalism }
-		if = { limit = { has_idea = QNG_cat_siege_lines } remove_ideas = QNG_cat_siege_lines }
-		if = { limit = { has_idea = QNG_campaign_against_taiping } remove_ideas = QNG_campaign_against_taiping }
-		if = { limit = { has_idea = QNG_campaign_against_taiping1 } remove_ideas = QNG_campaign_against_taiping1 }
-		if = { limit = { has_idea = QNG_campaign_against_taiping2 } remove_ideas = QNG_campaign_against_taiping2 }
-		if = { limit = { has_idea = QNG_campaign_against_taiping3 } remove_ideas = QNG_campaign_against_taiping3 }
-		if = { limit = { has_idea = QNG_campaign_against_taiping4 } remove_ideas = QNG_campaign_against_taiping4 }
 		1450 = { if = { limit = { has_dynamic_modifier = { modifier = QNG_taiping_stronghold } } remove_dynamic_modifier = { modifier = QNG_taiping_stronghold } } }
+		mark_focus_tree_layout_dirty = yes
+	}
+	if = {
+		limit = { has_country_flag = QNG_taiping_war_ended }
+		QNG_remove_rebellion_spirits = yes
 	}
 	if = {
 		limit = { date > 1861.12.31 country_exists = TAI NOT = { has_completed_focus = QNG_focus_franco_chinese_corps } NOT = { has_country_flag = QNG_franco_chinese_raised } }
@@ -3810,6 +3845,7 @@ QNG_rework_monthly = {
 	if = {
 		limit = { date > 1875.9.30 NOT = { has_country_flag = QNG_dingwu_checked } has_country_flag = QNG_gov_unlocked }
 		set_country_flag = QNG_dingwu_checked
+		mark_focus_tree_layout_dirty = yes
 		complete_national_focus = QNG_focus_the_dingwu_famine
 	}
 	if = {
