@@ -1,0 +1,438 @@
+add_namespace = srs_princely
+add_namespace = srs_people
+
+# Satyashodhak Revolution expansion (Social Egalitarian Sepoy state, after 1870)
+# srs_princely: the Princely Question meter (common/scripted_effects/srs_princely_effects.txt)
+#   .1 the princes take stock, .2 grain hoarding, .3 levies fire on commissioners, .4 conspiracy,
+#   .5 warning, .6 the princes rise, .7 news, .8 chamber of rajas, .9 a raja joins the Samaj,
+#   .10 instrument of accession (to a prince), .11 the last durbar, .12 news, .13 trial of a raja,
+#   .14 accession accepted / .15 refused (to SRS)
+# srs_people: women, labour and army flavour
+#   .1 Savitribai pelted, .2 the widows' home, .3 equal citizens, .4 the mill-owners' petition,
+#   .5 brotherhood of toil, .6 the officers' purge
+
+country_event = { # The princes take stock
+	id = srs_princely.1
+	title = srs_princely.1.t
+	desc = srs_princely.1.d
+	picture = GFX_report_event_SRS_mughal_durbar
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_princely.1.a
+		add_political_power = 25
+	}
+}
+
+country_event = { # Zamindars hoard the grain
+	id = srs_princely.2
+	title = srs_princely.2.t
+	desc = srs_princely.2.d
+	picture = GFX_report_event_generic_peasants_wealthy
+
+	is_triggered_only = yes
+
+	option = { # Requisition the granaries
+		name = srs_princely.2.a
+		ai_chance = { base = 60 }
+		add_political_power = -25
+		add_stability = -0.01
+		set_temp_variable = { pu_amt = -4 }
+		SRS_pu_add_unrest = yes
+	}
+	option = { # Buy grain abroad
+		name = srs_princely.2.b
+		ai_chance = { base = 40 }
+		set_temp_variable = { money_to_gain = -3 }
+		add_money_with_tooltip_effect = yes
+		set_temp_variable = { pu_amt = 3 }
+		SRS_pu_add_unrest = yes
+	}
+}
+
+country_event = { # The raja's levies fire on the land commissioners
+	id = srs_princely.3
+	title = srs_princely.3.t
+	desc = srs_princely.3.d
+	picture = GFX_report_event_generic_military_supression
+
+	is_triggered_only = yes
+
+	immediate = {
+		hidden_effect = {
+			random_owned_state = {
+				limit = { is_core_of = ROOT }
+				save_event_target_as = SRS_pu_incident_state
+			}
+		}
+	}
+
+	option = { # March the garrison in
+		name = srs_princely.3.a
+		ai_chance = { base = 60 }
+		add_manpower = -2000
+		army_experience = 3
+		set_temp_variable = { pu_amt = -5 }
+		SRS_pu_add_unrest = yes
+	}
+	option = { # Suspend the survey there
+		name = srs_princely.3.b
+		ai_chance = { base = 40 }
+		add_stability = 0.01
+		add_popularity = { ideology = social_egalitarianism popularity = -0.02 }
+		set_temp_variable = { pu_amt = 5 }
+		SRS_pu_add_unrest = yes
+	}
+}
+
+country_event = { # A conspiracy of the durbars
+	id = srs_princely.4
+	title = srs_princely.4.t
+	desc = srs_princely.4.d
+	picture = GFX_report_event_generic_conference
+
+	is_triggered_only = yes
+
+	option = { # Arrest them all
+		name = srs_princely.4.a
+		ai_chance = { base = 50 }
+		add_stability = -0.03
+		set_temp_variable = { pu_amt = -10 }
+		SRS_pu_add_unrest = yes
+		set_temp_variable = { pu_amt = 0.2 }
+		SRS_pu_add_drift = yes
+	}
+	option = { # Exile the ringleaders quietly
+		name = srs_princely.4.b
+		ai_chance = { base = 50 }
+		add_political_power = -40
+		set_temp_variable = { pu_amt = -5 }
+		SRS_pu_add_unrest = yes
+	}
+}
+
+country_event = { # The princes are arming
+	id = srs_princely.5
+	title = srs_princely.5.t
+	desc = srs_princely.5.d
+	picture = GFX_report_event_generic_riot_uproar_unrest
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_princely.5.a
+		custom_effect_tooltip = SRS_pu_warning_tt
+	}
+}
+
+country_event = { # The princes rise
+	id = srs_princely.6
+	title = srs_princely.6.t
+	desc = srs_princely.6.d
+	picture = GFX_report_event_generic_riot
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_princely.6.a
+		SRS_pu_start_revolt = yes
+	}
+}
+
+news_event = { # Hindustan's princes rise against the Commonwealth
+	id = srs_princely.7
+	title = srs_princely.7.t
+	desc = srs_princely.7.d
+	picture = GFX_news_event_india_protests2
+
+	is_triggered_only = yes
+	major = yes
+
+	option = {
+		name = srs_princely.7.a
+		trigger = { NOT = { tag = SRS } }
+	}
+	option = {
+		name = srs_princely.7.b
+		trigger = { tag = SRS }
+	}
+}
+
+country_event = { # The Chamber of Rajas
+	id = srs_princely.8
+	title = srs_princely.8.t
+	desc = srs_princely.8.d
+	picture = GFX_report_event_generic_parliament_gathering_hearing
+
+	is_triggered_only = yes
+
+	option = { # Negotiate with them
+		name = srs_princely.8.a
+		ai_chance = { base = 60 }
+		add_political_power = -25
+		set_temp_variable = { pu_amt = -0.3 }
+		SRS_pu_add_drift = yes
+	}
+	option = { # Dictate terms
+		name = srs_princely.8.b
+		ai_chance = { base = 40 }
+		add_political_power = 50
+		set_temp_variable = { pu_amt = 5 }
+		SRS_pu_add_unrest = yes
+	}
+}
+
+country_event = { # A raja joins the Samaj
+	id = srs_princely.9
+	title = srs_princely.9.t
+	desc = srs_princely.9.d
+	picture = GFX_report_event_generic_crowd_gathering
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_princely.9.a
+		add_stability = 0.02
+		add_political_power = 25
+		set_temp_variable = { pu_amt = -0.2 }
+		SRS_pu_add_drift = yes
+	}
+}
+
+country_event = { # Instrument of Accession (to a princely subject)
+	id = srs_princely.10
+	title = srs_princely.10.t
+	desc = srs_princely.10.d
+	picture = GFX_report_event_generic_peaceful_annexation
+
+	is_triggered_only = yes
+
+	option = { # Sign
+		name = srs_princely.10.a
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 FROM = { check_variable = { SRS_pu_unrest < 30 } } }
+			modifier = { factor = 0.3 FROM = { check_variable = { SRS_pu_unrest > 60 } } }
+		}
+		FROM = { country_event = { id = srs_princely.14 days = 1 } }
+	}
+	option = { # Refuse
+		name = srs_princely.10.b
+		ai_chance = { base = 50 }
+		FROM = { country_event = { id = srs_princely.15 days = 1 } }
+	}
+}
+
+country_event = { # The Last Durbar
+	id = srs_princely.11
+	title = srs_princely.11.t
+	desc = srs_princely.11.d
+	picture = GFX_report_event_SRS_peacock_throne
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_princely.11.a
+		add_political_power = 50
+	}
+}
+
+news_event = { # The rajas are gone
+	id = srs_princely.12
+	title = srs_princely.12.t
+	desc = srs_princely.12.d
+	picture = GFX_news_event_indian_parade
+
+	is_triggered_only = yes
+	major = yes
+
+	option = {
+		name = srs_princely.12.a
+		trigger = { NOT = { tag = SRS } }
+	}
+	option = {
+		name = srs_princely.12.b
+		trigger = { tag = SRS }
+	}
+}
+
+country_event = { # The trial of a raja
+	id = srs_princely.13
+	title = srs_princely.13.t
+	desc = srs_princely.13.d
+	picture = GFX_report_event_generic_parliament_gathering_hearing
+
+	is_triggered_only = yes
+
+	option = { # Hard labour on the canals
+		name = srs_princely.13.a
+		ai_chance = { base = 50 }
+		add_popularity = { ideology = social_egalitarianism popularity = 0.02 }
+		set_temp_variable = { pu_amt = -8 }
+		SRS_pu_add_unrest = yes
+		set_temp_variable = { pu_amt = 0.2 }
+		SRS_pu_add_drift = yes
+	}
+	option = { # Pardon him before the crowd
+		name = srs_princely.13.b
+		ai_chance = { base = 50 }
+		add_stability = 0.02
+		set_temp_variable = { pu_amt = -4 }
+		SRS_pu_add_unrest = yes
+	}
+}
+
+country_event = { # Accession accepted
+	id = srs_princely.14
+	title = srs_princely.14.t
+	desc = srs_princely.14.d
+	picture = GFX_report_event_generic_peaceful_annexation
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_princely.14.a
+		annex_country = { target = FROM transfer_troops = yes }
+		set_temp_variable = { pu_amt = -5 }
+		SRS_pu_add_unrest = yes
+	}
+}
+
+country_event = { # Accession refused
+	id = srs_princely.15
+	title = srs_princely.15.t
+	desc = srs_princely.15.d
+	picture = GFX_report_event_generic_riot_uproar_unrest
+
+	is_triggered_only = yes
+
+	option = { # Then the Krishak Dal marches
+		name = srs_princely.15.a
+		ai_chance = { base = 50 }
+		end_puppet = FROM
+		declare_war_on = { target = FROM type = annex_everything }
+		set_temp_variable = { pu_amt = 5 }
+		SRS_pu_add_unrest = yes
+	}
+	option = { # Let them keep their palace for now
+		name = srs_princely.15.b
+		ai_chance = { base = 50 }
+		add_political_power = -50
+		set_temp_variable = { pu_amt = 8 }
+		SRS_pu_add_unrest = yes
+	}
+}
+
+### srs_people ###
+
+country_event = { # Mud and stones for Savitribai
+	id = srs_people.1
+	title = srs_people.1.t
+	desc = srs_people.1.d
+	picture = GFX_report_event_generic_read_write
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_people.1.a
+		add_popularity = { ideology = social_egalitarianism popularity = 0.02 }
+	}
+}
+
+country_event = { # The widows' home
+	id = srs_people.2
+	title = srs_people.2.t
+	desc = srs_people.2.d
+	picture = GFX_report_event_generic_crowd_gathering
+
+	is_triggered_only = yes
+
+	option = { # Protect the home
+		name = srs_people.2.a
+		ai_chance = { base = 70 }
+		add_stability = -0.02
+		add_political_power = 25
+		set_temp_variable = { pu_amt = 3 }
+		SRS_pu_add_unrest = yes
+	}
+	option = { # Move it somewhere quieter
+		name = srs_people.2.b
+		ai_chance = { base = 30 }
+		add_popularity = { ideology = social_egalitarianism popularity = -0.02 }
+	}
+}
+
+country_event = { # Equal citizens
+	id = srs_people.3
+	title = srs_people.3.t
+	desc = srs_people.3.d
+	picture = GFX_report_event_generic_rally_3
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_people.3.a
+		add_political_power = 50
+	}
+}
+
+country_event = { # The mill-owners' petition
+	id = srs_people.4
+	title = srs_people.4.t
+	desc = srs_people.4.d
+	picture = GFX_report_event_generic_negotiations_with_strikers
+
+	is_triggered_only = yes
+
+	option = { # Side with the mill hands
+		name = srs_people.4.a
+		ai_chance = { base = 70 }
+		add_popularity = { ideology = social_egalitarianism popularity = 0.03 }
+		set_temp_variable = { money_to_gain = -2 }
+		add_money_with_tooltip_effect = yes
+	}
+	option = { # A compromise on hours
+		name = srs_people.4.b
+		ai_chance = { base = 30 }
+		add_stability = 0.02
+	}
+}
+
+country_event = { # The brotherhood of toil
+	id = srs_people.5
+	title = srs_people.5.t
+	desc = srs_people.5.d
+	picture = GFX_report_event_generic_rally2
+
+	is_triggered_only = yes
+
+	option = {
+		name = srs_people.5.a
+		add_political_power = 50
+	}
+}
+
+country_event = { # The officers' purge
+	id = srs_people.6
+	title = srs_people.6.t
+	desc = srs_people.6.d
+	picture = GFX_report_event_generic_military_parade
+
+	is_triggered_only = yes
+
+	option = { # Every one of them
+		name = srs_people.6.a
+		ai_chance = { base = 50 }
+		set_temp_variable = { pu_amt = -4 }
+		SRS_pu_add_unrest = yes
+		add_stability = -0.02
+	}
+	option = { # Spare those who swear to the Commonwealth
+		name = srs_people.6.b
+		ai_chance = { base = 50 }
+		army_experience = 10
+		set_temp_variable = { pu_amt = 2 }
+		SRS_pu_add_unrest = yes
+	}
+}

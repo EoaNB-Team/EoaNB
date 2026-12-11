@@ -1,0 +1,89 @@
+# Satyashodhak Revolution: state atheism campaign for the Sepoy state (Social Egalitarian, after 1870)
+# Variables on SRS: SRS_sr_rate (share of each state's people turned atheist per month), SRS_sr_atheist_share (national share, 0-1)
+
+SRS_sr_start_atheism_campaign = {
+	set_country_flag = SRS_sr_atheism_campaign
+	set_variable = { SRS_sr_rate = 0.003 }
+	clear_array = national_religion_array
+	add_to_array = { national_religion_array = global.atheist }
+	clear_array = accepted_religion_array
+	add_ideas = SRS_idea_state_atheism
+	SRS_sr_update_share = yes
+	add_dynamic_modifier = { modifier = SRS_sr_religious_resistance }
+	custom_effect_tooltip = SRS_sr_campaign_start_tt
+}
+
+# Faith as a private matter: every faith of Hindustan is accepted
+SRS_sr_accept_all_faiths = {
+	clear_array = accepted_religion_array
+	add_to_array = { accepted_religion_array = global.hindu }
+	add_to_array = { accepted_religion_array = global.sunni }
+	add_to_array = { accepted_religion_array = global.shiite }
+	add_to_array = { accepted_religion_array = global.sikh }
+	add_to_array = { accepted_religion_array = global.jain }
+	add_to_array = { accepted_religion_array = global.catholicism }
+	add_to_array = { accepted_religion_array = global.christian_sects }
+	add_to_array = { accepted_religion_array = global.zoroastrianism }
+	add_to_array = { accepted_religion_array = global.atheist }
+	custom_effect_tooltip = SRS_sr_accept_all_faiths_tt
+}
+
+# Monthly: turn part of each core state's believers atheist, then recount
+SRS_sr_monthly = {
+	clamp_variable = { var = SRS_sr_rate min = 0.001 max = 0.015 }
+	every_owned_state = {
+		limit = { is_core_of = ROOT }
+		set_temp_variable = { type_temp = global.atheist }
+		set_temp_variable = { percentage_temp = ROOT.SRS_sr_rate }
+		pops_increase_religion = yes
+	}
+	SRS_sr_update_share = yes
+	if = {
+		limit = {
+			NOT = { has_country_flag = SRS_sr_uprising_cooldown }
+			check_variable = { SRS_sr_atheist_share < 0.5 }
+		}
+		random = {
+			chance = 4
+			set_country_flag = { flag = SRS_sr_uprising_cooldown days = 180 }
+			country_event = { id = srs_revolution.3 days = 1 }
+		}
+	}
+}
+
+SRS_sr_update_share = {
+	set_temp_variable = { sr_tot = 0 }
+	set_temp_variable = { sr_ath = 0 }
+	every_owned_state = {
+		set_temp_variable = { sr_pop = state_population_k }
+		add_to_temp_variable = { sr_tot = sr_pop }
+		for_each_loop = {
+			array = state_religion_array
+			index = i
+			value = v
+			if = {
+				limit = { check_variable = { v = global.atheist } }
+				set_temp_variable = { sr_p = state_religion_array_num^i }
+				multiply_temp_variable = { sr_p = sr_pop }
+				add_to_temp_variable = { sr_ath = sr_p }
+			}
+		}
+	}
+	set_variable = { SRS_sr_atheist_share = 0 }
+	if = {
+		limit = { check_variable = { sr_tot > 0 } }
+		set_variable = { SRS_sr_atheist_share = sr_ath }
+		divide_variable = { SRS_sr_atheist_share = sr_tot }
+	}
+	# resistance falls as belief fades: up to -15% stability, -10% war support
+	set_variable = { SRS_sr_res_stab = 1 }
+	subtract_from_variable = { SRS_sr_res_stab = SRS_sr_atheist_share }
+	set_variable = { SRS_sr_res_ws = SRS_sr_res_stab }
+	multiply_variable = { SRS_sr_res_stab = -0.15 }
+	multiply_variable = { SRS_sr_res_ws = -0.10 }
+	if = {
+		limit = { has_idea = SRS_idea_age_of_reason }
+		multiply_variable = { SRS_sr_res_stab = 0.5 }
+		multiply_variable = { SRS_sr_res_ws = 0.5 }
+	}
+}

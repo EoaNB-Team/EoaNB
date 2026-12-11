@@ -1,0 +1,366 @@
+### Sikh Empire (KAR as SKH_empire) ###
+# Loaded by event sepoy.4 when the Sepoy Rebellion has won and British rule in the
+# Punjab has collapsed. Small tree: restore Ranjit Singh's state, then take Kashmir
+# back from Jammu (undoing the 1846 Treaty of Amritsar).
+
+focus_tree = {
+	id = sikh_empire_focus
+	country = {
+		factor = 0
+		modifier = {
+			add = 20
+			tag = KAR
+			has_country_flag = SKH_empire_restored
+		}
+	}
+	default = no
+
+	continuous_focus_position = { x = 50 y = 1200 }
+
+	focus = {
+		id = SKH_restore_sarkar_i_khalsa
+		icon = GFX_Focus_Continent_India
+		x = 5
+		y = 0
+		cost = 35
+
+		ai_will_do = { factor = 100 }
+
+		completion_reward = {
+			add_political_power = 50
+			add_stability = 0.05
+			every_owned_state = {
+				limit = { is_core_of = ROOT }
+				add_manpower = 500
+			}
+			set_temp_variable = { eoanb_prestige_change = 2 }
+			eoanb_change_prestige_score = yes
+		}
+	}
+
+	##########################
+	### KHALSA AND KASHMIR ###
+	##########################
+
+	focus = {
+		id = SKH_revive_fauj_i_khas
+		icon = GFX_Focus_Army_Reforms
+		prerequisite = { focus = SKH_restore_sarkar_i_khalsa }
+		relative_position_id = SKH_restore_sarkar_i_khalsa
+		x = -3
+		y = 1
+		cost = 35
+
+		ai_will_do = { factor = 50 }
+
+		completion_reward = {
+			army_experience = 15
+			add_ideas = SKH_fauj_i_khas
+		}
+	}
+
+	focus = {
+		id = SKH_undo_treaty_of_amritsar
+		icon = GFX_goal_generic_territory_or_war
+		prerequisite = { focus = SKH_revive_fauj_i_khas }
+		relative_position_id = SKH_revive_fauj_i_khas
+		x = -1
+		y = 1
+		cost = 35
+
+		available = {
+			KAS = { exists = yes }
+			NOT = { has_war_with = KAS }
+		}
+		bypass = {
+			KAS = { exists = no }
+		}
+
+		ai_will_do = { factor = 100 }
+
+		completion_reward = {
+			add_war_support = 0.05
+			custom_effect_tooltip = SKH_undo_treaty_of_amritsar_tt
+			KAS = { country_event = sepoy.5 }
+		}
+	}
+
+	focus = {
+		id = SKH_hold_the_khyber
+		icon = GFX_goal_AFG_Afghanistan
+		prerequisite = { focus = SKH_revive_fauj_i_khas }
+		relative_position_id = SKH_revive_fauj_i_khas
+		x = 1
+		y = 1
+		cost = 35
+
+		available = { owns_state = 442 }
+		bypass = { NOT = { owns_state = 442 } }
+
+		ai_will_do = { factor = 20 }
+
+		completion_reward = {
+			442 = {
+				add_core_of = ROOT
+				add_building_construction = { type = bunker province = 2084 level = 2 instant_build = yes }
+				add_building_construction = { type = bunker province = 4558 level = 1 instant_build = yes }
+			}
+			add_war_support = 0.03
+		}
+	}
+
+	focus = {
+		id = SKH_kashmir_campaign
+		icon = GFX_goal_generic_allies_build_infantry
+		prerequisite = { focus = SKH_undo_treaty_of_amritsar }
+		relative_position_id = SKH_undo_treaty_of_amritsar
+		x = 0
+		y = 1
+		cost = 35
+
+		# Only needed if Jammu chose to fight
+		available = { has_war_with = KAS }
+		bypass = {
+			KAS = { exists = no }
+		}
+
+		ai_will_do = { factor = 100 }
+
+		completion_reward = {
+			add_timed_idea = { idea = SKH_kashmir_campaign_idea days = 365 }
+			army_experience = 10
+		}
+	}
+
+	focus = {
+		id = SKH_settle_the_valley
+		icon = GFX_goal_focus_princely_local_governments
+		prerequisite = { focus = SKH_kashmir_campaign }
+		relative_position_id = SKH_kashmir_campaign
+		x = -1
+		y = 1
+		cost = 35
+
+		available = {
+			owns_state = 441
+			owns_state = 1317
+		}
+
+		ai_will_do = { factor = 50 }
+
+		completion_reward = {
+			add_stability = 0.05
+			add_political_power = 50
+			441 = {
+				add_core_of = ROOT
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			1317 = {
+				add_core_of = ROOT
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = SKH_gilgit_frontier
+		icon = GFX_Focus_Continent_Asia
+		prerequisite = { focus = SKH_kashmir_campaign }
+		relative_position_id = SKH_kashmir_campaign
+		x = 1
+		y = 1
+		cost = 35
+
+		available = { owns_state = 1246 }
+
+		ai_will_do = { factor = 20 }
+
+		completion_reward = {
+			1246 = {
+				add_core_of = ROOT
+				add_building_construction = { type = bunker province = 1910 level = 2 instant_build = yes }
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			army_experience = 5
+		}
+	}
+
+	#########################
+	### THE LAHORE DURBAR ###
+	#########################
+
+	focus = {
+		id = SKH_reconvene_lahore_durbar
+		icon = GFX_focus_government_legislation
+		prerequisite = { focus = SKH_restore_sarkar_i_khalsa }
+		relative_position_id = SKH_restore_sarkar_i_khalsa
+		x = 1
+		y = 1
+		cost = 49
+
+		ai_will_do = { factor = 30 }
+
+		completion_reward = {
+			add_political_power = 75
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = SKH_bari_doab_canal
+		icon = GFX_Focus_Traditional_Agriculture
+		prerequisite = { focus = SKH_reconvene_lahore_durbar }
+		relative_position_id = SKH_reconvene_lahore_durbar
+		x = -1
+		y = 1
+		cost = 35
+
+		ai_will_do = { factor = 30 }
+
+		completion_reward = {
+			440 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+			403 = {
+				add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	focus = {
+		id = SKH_honour_the_akal_takht
+		icon = GFX_Focus_Law_plebicite
+		prerequisite = { focus = SKH_reconvene_lahore_durbar }
+		relative_position_id = SKH_reconvene_lahore_durbar
+		x = 1
+		y = 1
+		cost = 35
+
+		ai_will_do = { factor = 30 }
+
+		completion_reward = {
+			add_ideas = SKH_khalsa_panth
+		}
+	}
+
+	focus = {
+		id = SKH_lahore_arsenal
+		icon = GFX_goal_generic_small_arms
+		prerequisite = { focus = SKH_bari_doab_canal }
+		relative_position_id = SKH_bari_doab_canal
+		x = 0
+		y = 1
+		cost = 35
+
+		available = { owns_state = 440 }
+
+		ai_will_do = { factor = 30 }
+
+		completion_reward = {
+			440 = {
+				add_extra_state_shared_building_slots = 1
+				add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+			}
+			add_equipment_to_stockpile = { type = infantry_equipment_rifle_0 amount = 1000 producer = ROOT }
+		}
+	}
+
+	#################
+	### DIPLOMACY ###
+	#################
+
+	focus = {
+		id = SKH_envoys_of_the_khalsa
+		icon = GFX_goal_generic_improve_relations
+		prerequisite = { focus = SKH_restore_sarkar_i_khalsa }
+		relative_position_id = SKH_restore_sarkar_i_khalsa
+		x = 4
+		y = 1
+		cost = 35
+
+		ai_will_do = { factor = 20 }
+
+		completion_reward = {
+			add_political_power = 35
+		}
+	}
+
+	focus = {
+		id = SKH_accord_with_delhi
+		icon = GFX_focus_generic_treaty
+		prerequisite = { focus = SKH_envoys_of_the_khalsa }
+		mutually_exclusive = { focus = SKH_watch_on_the_sutlej }
+		relative_position_id = SKH_envoys_of_the_khalsa
+		x = -1
+		y = 1
+		cost = 35
+
+		available = {
+			SRS = { exists = yes }
+			NOT = { has_war_with = SRS }
+		}
+
+		ai_will_do = { factor = 50 }
+
+		completion_reward = {
+			add_opinion_modifier = { target = SRS modifier = SKH_delhi_accord }
+			SRS = { add_opinion_modifier = { target = ROOT modifier = SKH_delhi_accord } }
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = SKH_watch_on_the_sutlej
+		icon = GFX_Focus_Diplomatic_foreign_military
+		prerequisite = { focus = SKH_envoys_of_the_khalsa }
+		mutually_exclusive = { focus = SKH_accord_with_delhi }
+		relative_position_id = SKH_envoys_of_the_khalsa
+		x = 1
+		y = 1
+		cost = 35
+
+		available = { owns_state = 403 }
+
+		ai_will_do = { factor = 30 }
+
+		completion_reward = {
+			add_war_support = 0.05
+			403 = {
+				add_building_construction = { type = bunker province = 2002 level = 2 instant_build = yes }
+				add_building_construction = { type = bunker province = 10729 level = 1 instant_build = yes }
+			}
+		}
+	}
+
+	################
+	### CAPSTONE ###
+	################
+
+	focus = {
+		id = SKH_heir_of_the_lion
+		icon = GFX_Focus_the_world_stage
+		prerequisite = { focus = SKH_settle_the_valley }
+		prerequisite = { focus = SKH_lahore_arsenal }
+		relative_position_id = SKH_restore_sarkar_i_khalsa
+		x = -1
+		y = 5
+		cost = 49
+
+		available = {
+			owns_state = 441
+			owns_state = 1317
+			owns_state = 440
+		}
+
+		ai_will_do = { factor = 50 }
+
+		completion_reward = {
+			add_ideas = SKH_lion_of_the_punjab
+			add_political_power = 100
+			add_stability = 0.05
+			set_temp_variable = { eoanb_prestige_change = 5 }
+			eoanb_change_prestige_score = yes
+		}
+	}
+}
