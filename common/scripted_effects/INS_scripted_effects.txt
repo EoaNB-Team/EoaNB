@@ -1,0 +1,1510 @@
+INS_setup = {
+	set_country_flag = INS_cultuurstelsel_active
+
+	set_variable = { INS_cs_ratio = 60 }
+	set_variable = { INS_cs_ratio_min = 50 }
+	set_variable = { INS_cs_ratio_cap = 95 }
+	set_variable = { INS_cs_ratio_cost = 75 }
+	set_variable = { INS_cs_ratio_cd = 0 }
+	set_variable = { INS_cs_crop_cost = 25 }
+	set_variable = { INS_cs_crop_cd = 0 }
+
+	set_variable = { INS_cs_coffee = 45 }
+	set_variable = { INS_cs_sugar = 35 }
+	set_variable = { INS_cs_indigo = 10 }
+	set_variable = { INS_cs_pepper = 10 }
+	set_variable = { INS_cs_fallow = 0 }
+
+	set_variable = { INS_cs_coffee_price = 20 }
+	set_variable = { INS_cs_sugar_price = 40 }
+	set_variable = { INS_cs_indigo_price = 10 }
+	set_variable = { INS_cs_pepper_price = 10 }
+
+	clear_array = INS_node_patrol
+	clear_array = INS_node_max
+	clear_array = INS_node_risk
+	clear_array = INS_node_pirates
+	clear_array = INS_node_fleet
+	clear_array = INS_node_frame
+	for_loop_effect = {
+		start = 0
+		end = 4
+		value = INS_i
+		add_to_array = { INS_node_max = 4 }
+		add_to_array = { INS_node_max = 3 }
+		add_to_array = { INS_node_max = 2 }
+		add_to_array = { INS_node_risk = 25 }
+		add_to_array = { INS_node_risk = 50 }
+		add_to_array = { INS_node_risk = 75 }
+	}
+	for_loop_effect = {
+		start = 0
+		end = 12
+		value = INS_i
+		add_to_array = { INS_node_patrol = 0 }
+		add_to_array = { INS_node_pirates = 0 }
+		add_to_array = { INS_node_fleet = 0 }
+		add_to_array = { INS_node_frame = 1 }
+	}
+	set_variable = { INS_patrol_cost = 35 }
+	set_variable = { INS_pirate_malus = 0 }
+	set_variable = { INS_pirate_timer = 90 }
+
+	clear_array = INS_conf_state
+	clear_array = INS_conf_left
+	clear_array = INS_conf_timer
+	for_loop_effect = {
+		start = 0
+		end = 7
+		value = INS_i
+		add_to_array = { INS_conf_state = 0 }
+		add_to_array = { INS_conf_timer = 0 }
+	}
+	add_to_array = { INS_conf_left = 4 }
+	add_to_array = { INS_conf_left = 5 }
+	add_to_array = { INS_conf_left = 3 }
+	add_to_array = { INS_conf_left = 5 }
+	add_to_array = { INS_conf_left = 3 }
+	add_to_array = { INS_conf_left = 2 }
+	add_to_array = { INS_conf_left = 3 }
+
+	set_variable = { INS_sel = 0 }
+
+	add_dynamic_modifier = { modifier = INS_dynmod_cultuurstelsel }
+	add_dynamic_modifier = { modifier = INS_dynmod_trade_routes }
+	add_dynamic_modifier = { modifier = INS_dynmod_conflicts }
+
+	set_temp_variable = { INS_c = 0 }
+	INS_conflict_start = yes
+	set_temp_variable = { INS_c = 1 }
+	INS_conflict_start = yes
+
+	INS_cs_update = yes
+	INS_trade_update = yes
+
+	if = {
+		limit = { country_exists = HOL }
+		HOL = { add_dynamic_modifier = { modifier = HOL_dynmod_indies_trade } }
+	}
+}
+
+INS_pay_k = {
+	set_temp_variable = { money_to_gain = INS_k }
+	multiply_temp_variable = { money_to_gain = -0.001 }
+	add_money_with_inflation_included_with_tooltip_effect = yes
+}
+
+INS_gain_k = {
+	set_temp_variable = { money_to_gain = INS_k }
+	multiply_temp_variable = { money_to_gain = 0.001 }
+	add_money_with_tooltip_effect = yes
+}
+
+INS_shift_legitimacy = {
+	hidden_effect = { add_to_variable = { political_legitimacy_equilibrium_custom = political_legitimacy_change } }
+	eoanb_political_legitimacy_change = yes
+}
+
+INS_pay_out_drift = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { INS_stab_bank > 9.99 }
+				check_variable = { INS_stab_bank < -9.99 }
+			}
+		}
+		set_temp_variable = { INS_steps = INS_stab_bank }
+		divide_temp_variable = { INS_steps = 10 }
+		round_temp_variable = INS_steps
+		set_temp_variable = { INS_stab_change = INS_steps }
+		multiply_temp_variable = { INS_stab_change = 0.001 }
+		add_stability = INS_stab_change
+		multiply_temp_variable = { INS_steps = -10 }
+		add_to_variable = { INS_stab_bank = INS_steps }
+	}
+	if = {
+		limit = { check_variable = { INS_legit_bank > 9.99 } }
+		set_temp_variable = { INS_steps = INS_legit_bank }
+		divide_temp_variable = { INS_steps = 10 }
+		round_temp_variable = INS_steps
+		set_temp_variable = { political_legitimacy_change = INS_steps }
+		multiply_temp_variable = { political_legitimacy_change = 0.001 }
+		eoanb_political_legitimacy_change = yes
+		multiply_temp_variable = { INS_steps = -10 }
+		add_to_variable = { INS_legit_bank = INS_steps }
+	}
+}
+
+INS_weekly_pulse = {
+	if = {
+		limit = { has_country_flag = INS_cultuurstelsel_active }
+		subtract_from_variable = { INS_stab_bank = INS_cs_stab }
+	}
+	if = {
+		limit = {
+			OR = {
+				has_idea = INS_idea_colonial_administrative_efficiency
+				has_idea = INS_idea_colonial_administrative_efficiency_1
+			}
+		}
+		add_to_variable = { INS_stab_bank = 4 }
+		add_to_variable = { INS_legit_bank = 7 }
+	}
+	if = {
+		limit = { has_idea = INS_idea_missionaries_to_the_eastern_indies }
+		add_to_variable = { INS_stab_bank = 9 }
+	}
+	if = {
+		limit = { has_idea = INS_idea_kettinggangers }
+		subtract_from_variable = { INS_stab_bank = 6 }
+	}
+	if = {
+		limit = {
+			OR = {
+				has_idea = INS_idea_gouvernementsmarine
+				has_idea = INS_idea_gouvernementsmarine_1
+				has_idea = INS_idea_indies_military_navy
+			}
+		}
+		add_to_variable = { INS_stab_bank = 5 }
+	}
+	if = {
+		limit = { has_idea = INS_idea_departement_van_onderwijs }
+		add_to_variable = { INS_stab_bank = 5 }
+	}
+	if = {
+		limit = { has_idea = INS_idea_one_flag_two_shores }
+		add_to_variable = { INS_stab_bank = 5 }
+	}
+	add_to_variable = { INS_stab_bank = INS_ledger_stab }
+	if = {
+		limit = { check_variable = { INS_route_chinese = 1 } }
+		add_to_variable = { INS_legit_bank = 7 }
+	}
+	INS_pay_out_drift = yes
+
+	if = {
+		limit = {
+			has_idea = INS_idea_kettinggangers
+			NOT = {
+				has_idea = slavery_legal
+				has_idea = slave_trade
+			}
+		}
+		remove_ideas = INS_idea_kettinggangers
+	}
+	if = {
+		limit = { is_ai = yes }
+		INS_ai_weekly = yes
+	}
+}
+
+HOL_weekly_indies_pulse = {
+	if = {
+		limit = { has_idea = INS_idea_one_flag_two_shores }
+		add_to_variable = { INS_stab_bank = 5 }
+	}
+	if = {
+		limit = {
+			INS_is_dutch_colony = yes
+			INS = { check_variable = { INS_route_chinese = 1 } }
+		}
+		add_to_variable = { INS_legit_bank = 9 }
+	}
+	INS_pay_out_drift = yes
+}
+
+INS_cs_update = {
+	if = {
+		limit = { has_country_flag = INS_cultuurstelsel_active }
+
+		set_variable = { INS_cs_coffee_k = INS_cs_coffee }
+		multiply_variable = { INS_cs_coffee_k = INS_cs_coffee_price }
+		divide_variable = { INS_cs_coffee_k = 5 }
+		set_variable = { INS_cs_sugar_k = INS_cs_sugar }
+		multiply_variable = { INS_cs_sugar_k = INS_cs_sugar_price }
+		divide_variable = { INS_cs_sugar_k = 5 }
+		set_variable = { INS_cs_indigo_k = INS_cs_indigo }
+		multiply_variable = { INS_cs_indigo_k = INS_cs_indigo_price }
+		divide_variable = { INS_cs_indigo_k = 5 }
+		set_variable = { INS_cs_pepper_k = INS_cs_pepper }
+		multiply_variable = { INS_cs_pepper_k = INS_cs_pepper_price }
+		divide_variable = { INS_cs_pepper_k = 5 }
+
+		set_variable = { INS_cs_yield_k = INS_cs_coffee_k }
+		add_to_variable = { INS_cs_yield_k = INS_cs_sugar_k }
+		add_to_variable = { INS_cs_yield_k = INS_cs_indigo_k }
+		add_to_variable = { INS_cs_yield_k = INS_cs_pepper_k }
+
+		set_variable = { INS_cs_profit_k = INS_cs_yield_k }
+		multiply_variable = { INS_cs_profit_k = INS_cs_ratio }
+		divide_variable = { INS_cs_profit_k = 100 }
+		set_variable = { INS_cs_hol_k = 0 }
+		if = {
+			limit = { INS_is_dutch_colony = yes }
+			set_variable = { INS_cs_hol_k = INS_cs_profit_k }
+			divide_variable = { INS_cs_hol_k = 2 }
+		}
+		set_variable = { INS_cs_ins_k = INS_cs_profit_k }
+		subtract_from_variable = { INS_cs_ins_k = INS_cs_hol_k }
+		set_variable = { INS_cs_income = INS_cs_ins_k }
+		multiply_variable = { INS_cs_income = 0.001 }
+
+		if = {
+			limit = { check_variable = { INS_cs_ratio < 55 } }
+			set_variable = { INS_cs_stab = 10 }
+			set_variable = { INS_cs_pp = -0.4 }
+			set_variable = { INS_cs_pop = -0.05 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_cs_ratio < 60 } }
+			set_variable = { INS_cs_stab = 12 }
+			set_variable = { INS_cs_pp = -0.43 }
+			set_variable = { INS_cs_pop = -0.06 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_cs_ratio < 65 } }
+			set_variable = { INS_cs_stab = 14 }
+			set_variable = { INS_cs_pp = -0.46 }
+			set_variable = { INS_cs_pop = -0.07 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_cs_ratio < 70 } }
+			set_variable = { INS_cs_stab = 16 }
+			set_variable = { INS_cs_pp = -0.49 }
+			set_variable = { INS_cs_pop = -0.08 }
+		}
+		else = {
+			set_variable = { INS_cs_stab = 18 }
+			set_variable = { INS_cs_pp = -0.55 }
+			set_variable = { INS_cs_pop = -0.09 }
+		}
+		if = {
+			limit = { has_country_flag = INS_cs_labor_the_land }
+			subtract_from_variable = { INS_cs_stab = 3 }
+		}
+		set_variable = { INS_cs_stab_pct = INS_cs_stab }
+		multiply_variable = { INS_cs_stab_pct = -0.01 }
+
+		set_variable = { INS_cs_revolt = 0 }
+		if = {
+			limit = { check_variable = { INS_cs_ratio > 74 } }
+			set_variable = { INS_cs_revolt = INS_cs_ratio }
+			subtract_from_variable = { INS_cs_revolt = 70 }
+			divide_variable = { INS_cs_revolt = 5 }
+			multiply_variable = { INS_cs_revolt = 2 }
+			INS_famine_begin = yes
+		}
+		else = { INS_famine_end = yes }
+
+		set_variable = { INS_cs_rice = 100 }
+		subtract_from_variable = { INS_cs_rice = INS_cs_ratio }
+		set_variable = { INS_cs_f_cash = INS_cs_ratio }
+		divide_variable = { INS_cs_f_cash = 5 }
+		add_to_variable = { INS_cs_f_cash = 1 }
+
+		set_variable = { INS_cs_f_coffee = INS_cs_coffee }
+		set_variable = { INS_cs_f_sugar = INS_cs_coffee }
+		add_to_variable = { INS_cs_f_sugar = INS_cs_sugar }
+		set_variable = { INS_cs_f_indigo = INS_cs_f_sugar }
+		add_to_variable = { INS_cs_f_indigo = INS_cs_indigo }
+		set_variable = { INS_cs_f_pepper = INS_cs_f_indigo }
+		add_to_variable = { INS_cs_f_pepper = INS_cs_pepper }
+		divide_variable = { INS_cs_f_coffee = 5 }
+		divide_variable = { INS_cs_f_sugar = 5 }
+		divide_variable = { INS_cs_f_indigo = 5 }
+		divide_variable = { INS_cs_f_pepper = 5 }
+		add_to_variable = { INS_cs_f_coffee = 1 }
+		add_to_variable = { INS_cs_f_sugar = 1 }
+		add_to_variable = { INS_cs_f_indigo = 1 }
+		add_to_variable = { INS_cs_f_pepper = 1 }
+	}
+	else = {
+		set_variable = { INS_cs_profit_k = 0 }
+		set_variable = { INS_cs_hol_k = 0 }
+		set_variable = { INS_cs_ins_k = 0 }
+		set_variable = { INS_cs_income = 0 }
+		set_variable = { INS_cs_stab = 0 }
+		set_variable = { INS_cs_pp = 0 }
+		set_variable = { INS_cs_pop = 0 }
+		set_variable = { INS_cs_revolt = 0 }
+		INS_famine_end = yes
+	}
+	force_update_dynamic_modifier = yes
+}
+
+INS_famine_begin = {
+	if = {
+		limit = { NOT = { has_idea = INS_idea_famine_in_the_indies } }
+		add_ideas = INS_idea_famine_in_the_indies
+		set_temp_variable = { political_legitimacy_change = -0.04 }
+		INS_shift_legitimacy = yes
+	}
+}
+
+INS_famine_end = {
+	if = {
+		limit = { has_idea = INS_idea_famine_in_the_indies }
+		remove_ideas = INS_idea_famine_in_the_indies
+		set_temp_variable = { political_legitimacy_change = 0.04 }
+		INS_shift_legitimacy = yes
+	}
+}
+
+INS_cs_ratio_up = {
+	set_temp_variable = { INS_cost = INS_cs_ratio_cost }
+	multiply_temp_variable = { INS_cost = -1 }
+	add_political_power = INS_cost
+	add_to_variable = { INS_cs_ratio = 5 }
+	set_variable = { INS_cs_ratio_cd = 180 }
+	INS_cs_update = yes
+}
+
+INS_cs_ratio_down = {
+	set_temp_variable = { INS_cost = INS_cs_ratio_cost }
+	multiply_temp_variable = { INS_cost = -1 }
+	add_political_power = INS_cost
+	subtract_from_variable = { INS_cs_ratio = 5 }
+	set_variable = { INS_cs_ratio_cd = 180 }
+	INS_cs_update = yes
+}
+
+INS_cs_impose_cap = {
+	custom_effect_tooltip = INS_cs_impose_cap_tt
+	hidden_effect = {
+		if = {
+			limit = { check_variable = { INS_cs_ratio_cap > INS_new_cap } }
+			set_variable = { INS_cs_ratio_cap = INS_new_cap }
+		}
+		if = {
+			limit = { check_variable = { INS_cs_ratio > INS_cs_ratio_cap } }
+			set_variable = { INS_cs_ratio = INS_cs_ratio_cap }
+		}
+		INS_cs_update = yes
+	}
+}
+
+INS_cs_pay_replanting = {
+	set_temp_variable = { INS_cost = INS_cs_crop_cost }
+	multiply_temp_variable = { INS_cost = -1 }
+	add_political_power = INS_cost
+	add_to_variable = { INS_cs_fallow = 5 }
+	set_variable = { INS_cs_crop_cd = 60 }
+}
+
+INS_cs_retire_indigo = {
+	custom_effect_tooltip = INS_cs_retire_indigo_tt
+	hidden_effect = {
+		set_country_flag = INS_cs_indigo_retired
+		add_to_variable = { INS_cs_sugar = INS_cs_indigo }
+		set_variable = { INS_cs_indigo = 0 }
+		INS_cs_update = yes
+	}
+}
+
+INS_cs_raise_all_prices = {
+	custom_effect_tooltip = INS_cs_raise_all_prices_tt
+	hidden_effect = {
+		add_to_variable = { INS_cs_coffee_price = INS_price_change }
+		add_to_variable = { INS_cs_sugar_price = INS_price_change }
+		add_to_variable = { INS_cs_indigo_price = INS_price_change }
+		add_to_variable = { INS_cs_pepper_price = INS_price_change }
+		INS_cs_update = yes
+	}
+}
+INS_cs_raise_sugar_price = {
+	custom_effect_tooltip = INS_cs_raise_sugar_price_tt
+	hidden_effect = {
+		add_to_variable = { INS_cs_sugar_price = INS_price_change }
+		INS_cs_update = yes
+	}
+}
+INS_cs_raise_coffee_price = {
+	custom_effect_tooltip = INS_cs_raise_coffee_price_tt
+	hidden_effect = {
+		add_to_variable = { INS_cs_coffee_price = INS_price_change }
+		INS_cs_update = yes
+	}
+}
+INS_cs_raise_pepper_price = {
+	custom_effect_tooltip = INS_cs_raise_pepper_price_tt
+	hidden_effect = {
+		add_to_variable = { INS_cs_pepper_price = INS_price_change }
+		INS_cs_update = yes
+	}
+}
+
+INS_end_cultuurstelsel = {
+	if = {
+		limit = { has_country_flag = INS_cultuurstelsel_active }
+		custom_effect_tooltip = INS_end_cultuurstelsel_tt
+		hidden_effect = {
+			clr_country_flag = INS_cultuurstelsel_active
+			set_country_flag = INS_cultuurstelsel_abolished
+			INS_cs_update = yes
+			remove_dynamic_modifier = { modifier = INS_dynmod_cultuurstelsel }
+		}
+	}
+}
+
+INS_trade_update = {
+	set_variable = { INS_route_european = 1 }
+	set_variable = { INS_route_indian = 1 }
+	set_variable = { INS_route_chinese = 1 }
+	set_variable = { INS_route_japanese = 1 }
+	if = {
+		limit = {
+			OR = {
+				check_variable = { INS_node_pirates^0 = 1 }
+				check_variable = { INS_node_pirates^1 = 1 }
+				check_variable = { INS_node_pirates^2 = 1 }
+			}
+		}
+		set_variable = { INS_route_european = 2 }
+	}
+	if = {
+		limit = {
+			OR = {
+				check_variable = { INS_node_pirates^3 = 1 }
+				check_variable = { INS_node_pirates^4 = 1 }
+				check_variable = { INS_node_pirates^5 = 1 }
+			}
+		}
+		set_variable = { INS_route_indian = 2 }
+	}
+	if = {
+		limit = {
+			OR = {
+				check_variable = { INS_node_pirates^6 = 1 }
+				check_variable = { INS_node_pirates^7 = 1 }
+				check_variable = { INS_node_pirates^8 = 1 }
+			}
+		}
+		set_variable = { INS_route_chinese = 2 }
+	}
+	if = {
+		limit = {
+			OR = {
+				check_variable = { INS_node_pirates^9 = 1 }
+				check_variable = { INS_node_pirates^10 = 1 }
+				check_variable = { INS_node_pirates^11 = 1 }
+			}
+		}
+		set_variable = { INS_route_japanese = 2 }
+	}
+
+	set_variable = { INS_tr_opinion = 0 }
+	set_variable = { INS_tr_income_factor = 0 }
+	set_variable = { INS_tr_income = 0 }
+	set_variable = { INS_tr_pp = 0 }
+	set_variable = { INS_th_opinion = 0 }
+	set_variable = { INS_th_income_factor = 0 }
+	set_variable = { INS_th_income = 0 }
+	set_variable = { INS_th_pp = 0 }
+	if = {
+		limit = { check_variable = { INS_route_european = 1 } }
+		add_to_variable = { INS_tr_opinion = 0.05 }
+		add_to_variable = { INS_tr_income_factor = 0.05 }
+		add_to_variable = { INS_tr_income = 0.1 }
+		add_to_variable = { INS_tr_pp = 0.04 }
+		add_to_variable = { INS_th_opinion = 0.05 }
+		add_to_variable = { INS_th_income_factor = 0.05 }
+		add_to_variable = { INS_th_income = 0.2 }
+		add_to_variable = { INS_th_pp = 0.09 }
+	}
+	if = {
+		limit = { check_variable = { INS_route_indian = 1 } }
+		add_to_variable = { INS_tr_opinion = 0.04 }
+		add_to_variable = { INS_tr_income_factor = 0.05 }
+		add_to_variable = { INS_tr_income = 0.1 }
+		add_to_variable = { INS_th_opinion = 0.03 }
+		add_to_variable = { INS_th_income_factor = 0.05 }
+		add_to_variable = { INS_th_income = 0.15 }
+	}
+	if = {
+		limit = { check_variable = { INS_route_chinese = 1 } }
+		add_to_variable = { INS_tr_income = 0.15 }
+		add_to_variable = { INS_tr_pp = 0.09 }
+		add_to_variable = { INS_th_income = 0.15 }
+		add_to_variable = { INS_th_pp = 0.07 }
+	}
+	if = {
+		limit = { check_variable = { INS_route_japanese = 1 } }
+		add_to_variable = { INS_tr_opinion = 0.02 }
+		add_to_variable = { INS_tr_income_factor = 0.03 }
+		add_to_variable = { INS_tr_income = 0.15 }
+		add_to_variable = { INS_tr_pp = 0.05 }
+		add_to_variable = { INS_th_income = 0.2 }
+		add_to_variable = { INS_th_pp = 0.1 }
+	}
+	force_update_dynamic_modifier = yes
+	if = {
+		limit = { INS_is_dutch_colony = yes }
+		HOL = {
+			set_variable = { HOL_indies_opinion = INS.INS_th_opinion }
+			set_variable = { HOL_indies_income_factor = INS.INS_th_income_factor }
+			set_variable = { HOL_indies_income = INS.INS_th_income }
+			set_variable = { HOL_indies_pp = INS.INS_th_pp }
+			force_update_dynamic_modifier = yes
+		}
+	}
+	else_if = {
+		limit = { country_exists = HOL }
+		HOL = {
+			set_variable = { HOL_indies_opinion = 0 }
+			set_variable = { HOL_indies_income_factor = 0 }
+			set_variable = { HOL_indies_income = 0 }
+			set_variable = { HOL_indies_pp = 0 }
+			force_update_dynamic_modifier = yes
+		}
+	}
+
+	set_variable = { INS_lost_nodes = 0 }
+	set_variable = { INS_full_nodes = 0 }
+	for_loop_effect = {
+		start = 0
+		end = 12
+		value = INS_i
+		if = {
+			limit = {
+				check_variable = { INS_node_pirates^INS_i = 1 }
+				check_variable = { INS_node_fleet^INS_i > 0 }
+			}
+			set_variable = { INS_node_frame^INS_i = 7 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_node_pirates^INS_i = 1 } }
+			set_variable = { INS_node_frame^INS_i = 6 }
+			add_to_variable = { INS_lost_nodes = 1 }
+		}
+		else = {
+			set_variable = { INS_node_frame^INS_i = INS_node_patrol^INS_i }
+			add_to_variable = { INS_node_frame^INS_i = 1 }
+			if = {
+				limit = { NOT = { check_variable = { INS_node_patrol^INS_i < INS_node_max^INS_i } } }
+				add_to_variable = { INS_full_nodes = 1 }
+			}
+		}
+	}
+	INS_refresh_selection = yes
+}
+
+INS_pirate_raid = {
+	set_variable = { INS_pirate_timer = 90 }
+	clear_temp_array = INS_prey
+	for_loop_effect = {
+		start = 0
+		end = 12
+		value = INS_i
+		if = {
+			limit = { check_variable = { INS_node_pirates^INS_i = 0 } }
+			add_to_temp_array = { INS_prey = INS_i }
+		}
+	}
+	if = {
+		limit = { check_variable = { INS_prey^num > 0 } }
+		set_temp_variable_to_random = { var = INS_pick min = 0 max = INS_prey^num integer = yes }
+		set_temp_variable = { INS_last = INS_prey^num }
+		subtract_from_temp_variable = { INS_last = 1 }
+		clamp_temp_variable = { var = INS_pick min = 0 max = INS_last }
+		set_temp_variable = { INS_n = INS_prey^INS_pick }
+
+		set_temp_variable = { INS_risk = INS_node_risk^INS_n }
+		subtract_from_temp_variable = { INS_risk = INS_pirate_malus }
+		set_temp_variable_to_random = { var = INS_roll min = 0 max = 100 }
+		if = {
+			limit = { check_variable = { INS_roll < INS_risk } }
+			set_variable = { INS_raid_node = INS_n }
+			if = {
+				limit = { check_variable = { INS_node_patrol^INS_n > 0 } }
+				subtract_from_variable = { INS_node_patrol^INS_n = 1 }
+				INS_trade_update = yes
+				country_event = dutch_east_indies.7
+			}
+			else = {
+				set_variable = { INS_node_pirates^INS_n = 1 }
+				set_variable = { INS_node_fleet^INS_n = 0 }
+				INS_trade_update = yes
+				country_event = dutch_east_indies.6
+			}
+		}
+		else = { INS_refresh_selection = yes }
+	}
+}
+
+INS_refresh_selection = {
+	set_variable = { INS_sel_kind = 0 }
+	if = {
+		limit = {
+			check_variable = { INS_sel > 0 }
+			check_variable = { INS_sel < 13 }
+		}
+		set_temp_variable = { INS_n = INS_sel }
+		subtract_from_temp_variable = { INS_n = 1 }
+		set_variable = { INS_sel_patrol = INS_node_patrol^INS_n }
+		set_variable = { INS_sel_max = INS_node_max^INS_n }
+		set_variable = { INS_sel_days = INS_node_fleet^INS_n }
+		set_variable = { INS_sel_risk = INS_node_risk^INS_n }
+		subtract_from_variable = { INS_sel_risk = INS_pirate_malus }
+		clamp_variable = { var = INS_sel_risk min = 0 max = 100 }
+		if = {
+			limit = {
+				check_variable = { INS_node_pirates^INS_n = 1 }
+				check_variable = { INS_node_fleet^INS_n > 0 }
+			}
+			set_variable = { INS_sel_kind = 4 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_node_pirates^INS_n = 1 } }
+			set_variable = { INS_sel_kind = 3 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_sel_patrol < INS_sel_max } }
+			set_variable = { INS_sel_kind = 1 }
+		}
+		else = { set_variable = { INS_sel_kind = 2 } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_sel > 20 } }
+		set_temp_variable = { INS_n = INS_sel }
+		subtract_from_temp_variable = { INS_n = 21 }
+		set_variable = { INS_sel_left = INS_conf_left^INS_n }
+		set_variable = { INS_sel_days = INS_conf_timer^INS_n }
+		if = {
+			limit = { NOT = { check_variable = { INS_conf_state^INS_n = 1 } } }
+			set_variable = { INS_sel_kind = 7 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_conf_timer^INS_n > 0 } }
+			set_variable = { INS_sel_kind = 6 }
+		}
+		else = { set_variable = { INS_sel_kind = 5 } }
+	}
+	add_to_variable = { INS_map_dirty = 1 }
+}
+
+INS_do_selected_action = {
+	set_temp_variable = { INS_n = INS_sel }
+	if = {
+		limit = { check_variable = { INS_sel_kind = 1 } }
+		subtract_from_temp_variable = { INS_n = 1 }
+		set_temp_variable = { INS_cost = INS_patrol_cost }
+		multiply_temp_variable = { INS_cost = -1 }
+		add_political_power = INS_cost
+		navy_experience = -5
+		add_to_variable = { INS_node_patrol^INS_n = 1 }
+		INS_trade_update = yes
+	}
+	else_if = {
+		limit = { check_variable = { INS_sel_kind = 3 } }
+		subtract_from_temp_variable = { INS_n = 1 }
+		add_political_power = -50
+		navy_experience = -10
+		set_variable = { INS_node_fleet^INS_n = 30 }
+		INS_trade_update = yes
+	}
+	else_if = {
+		limit = { check_variable = { INS_sel_kind = 5 } }
+		subtract_from_temp_variable = { INS_n = 21 }
+		set_temp_variable = { INS_c = INS_n }
+		INS_conflict_launch_campaign = yes
+	}
+}
+
+INS_weaken_pirates = {
+	custom_effect_tooltip = INS_weaken_pirates_tt
+	hidden_effect = {
+		add_to_variable = { INS_pirate_malus = INS_malus_change }
+		INS_refresh_selection = yes
+	}
+}
+
+INS_unlock_spice_routes = {
+	custom_effect_tooltip = INS_unlock_spice_routes_tt
+	hidden_effect = {
+		add_to_variable = { INS_node_max^2 = 1 }
+		add_to_variable = { INS_node_max^5 = 1 }
+		add_to_variable = { INS_node_max^8 = 1 }
+		add_to_variable = { INS_node_max^11 = 1 }
+		subtract_from_variable = { INS_patrol_cost = 10 }
+		INS_refresh_selection = yes
+	}
+}
+
+INS_conflict_start = {
+	if = {
+		limit = { check_variable = { INS_conf_state^INS_c = 0 } }
+		if = {
+			limit = { check_variable = { INS_conf_left^INS_c > 0 } }
+			set_variable = { INS_conf_state^INS_c = 1 }
+			INS_conflict_set_states = yes
+			if = {
+				limit = { check_variable = { INS_c = 2 } }
+				set_temp_variable = { political_legitimacy_change = -0.06 }
+				INS_shift_legitimacy = yes
+			}
+			else_if = {
+				limit = { check_variable = { INS_c = 3 } }
+				set_temp_variable = { political_legitimacy_change = -0.04 }
+				INS_shift_legitimacy = yes
+			}
+		}
+		else = { set_variable = { INS_conf_state^INS_c = 2 } }
+	}
+	INS_conflict_update = yes
+}
+
+INS_conflict_reduce = {
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = { check_variable = { INS_conf_state^INS_c = 2 } }
+				check_variable = { INS_conf_left^INS_c > 0 }
+			}
+			subtract_from_variable = { INS_conf_left^INS_c = 1 }
+			if = {
+				limit = {
+					check_variable = { INS_conf_state^INS_c = 1 }
+					check_variable = { INS_conf_left^INS_c < 1 }
+				}
+				INS_conflict_end = yes
+			}
+			else = { INS_conflict_update = yes }
+		}
+	}
+}
+
+INS_conflict_launch_campaign = {
+	if = {
+		limit = { check_variable = { INS_c = 0 } }
+		add_political_power = -50
+		army_experience = -10
+		navy_experience = -5
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 1 } }
+		add_political_power = -40
+		army_experience = -15
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 2 } }
+		add_political_power = -100
+		army_experience = -15
+		navy_experience = -10
+		add_stability = -0.01
+		add_to_variable = { INS_swiss_campaigns = 1 }
+		if = {
+			limit = { check_variable = { INS_swiss_campaigns = 1 } }
+			add_opinion_modifier = { target = SWI modifier = INS_swiss_revolt_1 }
+			reverse_add_opinion_modifier = { target = SWI modifier = INS_swiss_revolt_1 }
+		}
+		else_if = {
+			limit = { check_variable = { INS_swiss_campaigns = 2 } }
+			add_opinion_modifier = { target = SWI modifier = INS_swiss_revolt_2 }
+			reverse_add_opinion_modifier = { target = SWI modifier = INS_swiss_revolt_2 }
+		}
+		else = {
+			add_opinion_modifier = { target = SWI modifier = INS_swiss_revolt_3 }
+			reverse_add_opinion_modifier = { target = SWI modifier = INS_swiss_revolt_3 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 3 } }
+		add_political_power = -60
+		army_experience = -15
+		navy_experience = -10
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 4 } }
+		add_political_power = -30
+		army_experience = -5
+		navy_experience = -10
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 5 } }
+		add_political_power = -40
+		army_experience = -5
+		navy_experience = -10
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 6 } }
+		add_political_power = -80
+	}
+	set_variable = { INS_conf_timer^INS_c = 60 }
+	INS_conflict_update = yes
+}
+
+INS_conflict_end = {
+	set_variable = { INS_conf_state^INS_c = 2 }
+	set_variable = { INS_conf_left^INS_c = 0 }
+	set_variable = { INS_conf_timer^INS_c = 0 }
+	INS_conflict_clear_states = yes
+	INS_conflict_update = yes
+	if = {
+		limit = { check_variable = { INS_c = 0 } }
+		country_event = dutch_east_indies.20
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 1 } }
+		country_event = dutch_east_indies.21
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 2 } }
+		set_temp_variable = { political_legitimacy_change = 0.06 }
+		INS_shift_legitimacy = yes
+		country_event = dutch_east_indies.22
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 3 } }
+		set_temp_variable = { political_legitimacy_change = 0.04 }
+		INS_shift_legitimacy = yes
+		country_event = dutch_east_indies.23
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 4 } }
+		country_event = dutch_east_indies.24
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 5 } }
+		country_event = dutch_east_indies.25
+	}
+	else = { country_event = dutch_east_indies.26 }
+}
+
+INS_conflict_update = {
+	set_variable = { INS_conf_pp = 0 }
+	set_variable = { INS_conf_attack = 0 }
+	set_variable = { INS_conf_stability = 0 }
+	if = {
+		limit = { check_variable = { INS_conf_state^0 = 1 } }
+		add_to_variable = { INS_conf_pp = -0.08 }
+		add_to_variable = { INS_conf_attack = -0.015 }
+	}
+	if = {
+		limit = { check_variable = { INS_conf_state^1 = 1 } }
+		add_to_variable = { INS_conf_pp = -0.05 }
+		add_to_variable = { INS_conf_attack = -0.005 }
+		add_to_variable = { INS_conf_stability = -0.05 }
+	}
+	if = {
+		limit = { check_variable = { INS_conf_state^2 = 1 } }
+		add_to_variable = { INS_conf_pp = -0.15 }
+		add_to_variable = { INS_conf_attack = -0.025 }
+		add_to_variable = { INS_conf_stability = -0.08 }
+	}
+	if = {
+		limit = { check_variable = { INS_conf_state^3 = 1 } }
+		add_to_variable = { INS_conf_pp = -0.1 }
+		add_to_variable = { INS_conf_attack = -0.075 }
+		add_to_variable = { INS_conf_stability = -0.08 }
+	}
+	if = {
+		limit = { check_variable = { INS_conf_state^4 = 1 } }
+		add_to_variable = { INS_conf_pp = -0.05 }
+		add_to_variable = { INS_conf_attack = -0.075 }
+		add_to_variable = { INS_conf_stability = -0.03 }
+	}
+	if = {
+		limit = { check_variable = { INS_conf_state^5 = 1 } }
+		add_to_variable = { INS_conf_pp = -0.08 }
+		add_to_variable = { INS_conf_attack = -0.075 }
+		add_to_variable = { INS_conf_stability = -0.07 }
+	}
+	if = {
+		limit = { check_variable = { INS_conf_state^6 = 1 } }
+		add_to_variable = { INS_conf_pp = -0.05 }
+		add_to_variable = { INS_conf_attack = -0.075 }
+		add_to_variable = { INS_conf_stability = -0.03 }
+	}
+
+	set_variable = { INS_conf_f0 = 1 }
+	set_variable = { INS_conf_f1 = 1 }
+	set_variable = { INS_conf_f2 = 1 }
+	set_variable = { INS_conf_f3 = 1 }
+	set_variable = { INS_conf_f4 = 1 }
+	set_variable = { INS_conf_f5 = 1 }
+	set_variable = { INS_conf_f6 = 1 }
+	if = { limit = { check_variable = { INS_conf_timer^0 > 0 } } set_variable = { INS_conf_f0 = 2 } }
+	if = { limit = { check_variable = { INS_conf_timer^1 > 0 } } set_variable = { INS_conf_f1 = 2 } }
+	if = { limit = { check_variable = { INS_conf_timer^2 > 0 } } set_variable = { INS_conf_f2 = 2 } }
+	if = { limit = { check_variable = { INS_conf_timer^3 > 0 } } set_variable = { INS_conf_f3 = 2 } }
+	if = { limit = { check_variable = { INS_conf_timer^4 > 0 } } set_variable = { INS_conf_f4 = 2 } }
+	if = { limit = { check_variable = { INS_conf_timer^5 > 0 } } set_variable = { INS_conf_f5 = 2 } }
+	if = { limit = { check_variable = { INS_conf_timer^6 > 0 } } set_variable = { INS_conf_f6 = 2 } }
+
+	force_update_dynamic_modifier = yes
+	INS_refresh_selection = yes
+}
+
+INS_conflict_set_states = {
+	if = {
+		limit = { check_variable = { INS_c = 0 } }
+		672 = { add_dynamic_modifier = { modifier = INS_dynmod_state_nias } }
+		1184 = { add_dynamic_modifier = { modifier = INS_dynmod_state_nias } }
+		1245 = { add_dynamic_modifier = { modifier = INS_dynmod_state_nias } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 1 } }
+		672 = { add_dynamic_modifier = { modifier = INS_dynmod_state_pasoemah } }
+		1184 = { add_dynamic_modifier = { modifier = INS_dynmod_state_pasoemah } }
+		1245 = { add_dynamic_modifier = { modifier = INS_dynmod_state_pasoemah } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 2 } }
+		1179 = { add_dynamic_modifier = { modifier = INS_dynmod_state_swiss_revolt } }
+		335 = { add_dynamic_modifier = { modifier = INS_dynmod_state_swiss_revolt } }
+		1187 = { add_dynamic_modifier = { modifier = INS_dynmod_state_swiss_revolt } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 3 } }
+		334 = { add_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1250 = { add_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1175 = { add_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1182 = { add_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1183 = { add_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 4 } }
+		1181 = { add_dynamic_modifier = { modifier = INS_dynmod_state_bone } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 5 } }
+		243 = { add_dynamic_modifier = { modifier = INS_dynmod_state_ceram } }
+		668 = { add_dynamic_modifier = { modifier = INS_dynmod_state_ceram } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 6 } }
+		738 = { add_dynamic_modifier = { modifier = INS_dynmod_state_tual } }
+	}
+}
+
+INS_conflict_clear_states = {
+	if = {
+		limit = { check_variable = { INS_c = 0 } }
+		672 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_nias } }
+		1184 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_nias } }
+		1245 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_nias } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 1 } }
+		672 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_pasoemah } }
+		1184 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_pasoemah } }
+		1245 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_pasoemah } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 2 } }
+		1179 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_swiss_revolt } }
+		335 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_swiss_revolt } }
+		1187 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_swiss_revolt } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 3 } }
+		334 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1250 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1175 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1182 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+		1183 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_banjarmasin } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 4 } }
+		1181 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_bone } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 5 } }
+		243 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_ceram } }
+		668 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_ceram } }
+	}
+	else_if = {
+		limit = { check_variable = { INS_c = 6 } }
+		738 = { remove_dynamic_modifier = { modifier = INS_dynmod_state_tual } }
+	}
+}
+
+INS_open_ledger = {
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = INS_dynmod_colonial_ledger } } }
+		set_variable = { INS_ledger_construction = 0 }
+		set_variable = { INS_ledger_resources = 0 }
+		set_variable = { INS_ledger_research = 0 }
+		set_variable = { INS_ledger_income = 0 }
+		set_variable = { INS_ledger_stab = 0 }
+		add_dynamic_modifier = { modifier = INS_dynmod_colonial_ledger }
+	}
+}
+
+INS_refresh_ledger = {
+	set_variable = { INS_ledger_stab_pct = INS_ledger_stab }
+	multiply_variable = { INS_ledger_stab_pct = 0.01 }
+	force_update_dynamic_modifier = yes
+}
+
+INS_send_remittance = {
+	if = {
+		limit = {
+			INS_is_dutch_colony = yes
+			check_variable = { INS_cs_hol_k > 0 }
+		}
+		HOL = {
+			set_variable = { HOL_remittance = INS.INS_cs_hol_k }
+			multiply_variable = { HOL_remittance = 0.001 }
+			if = {
+				limit = {
+					is_ai = no
+					NOT = { has_country_flag = HOL_quiet_remittances }
+				}
+				country_event = dutch_east_indies.50
+			}
+			else = {
+				set_temp_variable = { money_to_gain = HOL_remittance }
+				add_money_with_tooltip_effect = yes
+			}
+		}
+		if = {
+			limit = { has_country_flag = INS_batig_slot_active }
+			INS_batig_bank_month = yes
+		}
+	}
+}
+
+INS_batig_bank_month = {
+	if = {
+		limit = { has_country_flag = INS_miracle_of_suez }
+		randomize_temp_variable = {
+			var = INS_rate
+			distribution = uniform
+			min = 0.18
+			max = 0.25
+		}
+	}
+	else = {
+		randomize_temp_variable = {
+			var = INS_rate
+			distribution = uniform
+			min = 0.13
+			max = 0.20
+		}
+	}
+	set_temp_variable = { INS_month = INS_cs_hol_k }
+	multiply_temp_variable = { INS_month = INS_rate }
+	add_to_variable = { INS_batig_k = INS_month }
+	add_to_temp_variable = { INS_month = 0.499 }
+	round_temp_variable = INS_month
+	add_to_variable = { INS_batig_pp = INS_month }
+	add_to_variable = { INS_batig_months = 1 }
+	set_variable = { INS_batig_money = INS_batig_k }
+	multiply_variable = { INS_batig_money = 0.001 }
+}
+
+INS_batig_settle_year = {
+	if = {
+		limit = {
+			has_country_flag = INS_batig_slot_active
+			INS_is_dutch_colony = yes
+			check_variable = { INS_batig_k > 0 }
+		}
+		HOL = {
+			set_variable = { HOL_batig_money = INS.INS_batig_money }
+			set_variable = { HOL_batig_pp = INS.INS_batig_pp }
+			country_event = dutch_east_indies.51
+		}
+	}
+	set_variable = { INS_batig_k = 0 }
+	set_variable = { INS_batig_money = 0 }
+	set_variable = { INS_batig_pp = 0 }
+	set_variable = { INS_batig_months = 0 }
+}
+
+INS_check_agrarian_question = {
+	hidden_effect = {
+		INS = {
+			if = {
+				limit = {
+					NOT = { has_global_flag = INS_cultivation_question_settled }
+					has_country_flag = INS_agrarian_law_passed
+					HOL = { has_country_flag = HOL_agrarian_law_passed }
+				}
+				set_global_flag = INS_cultivation_question_settled
+				country_event = dutch_east_indies.56
+				HOL = { country_event = dutch_east_indies.57 }
+			}
+			else_if = {
+				limit = {
+					NOT = { has_global_flag = INS_cultivation_question_settled }
+					NOT = { has_country_flag = INS_agrarian_ultimatum }
+					NOT = { has_country_flag = INS_agrarian_law_passed }
+					HOL = { has_country_flag = HOL_agrarian_law_passed }
+					has_country_flag = INS_agrarian_focus_batavia
+					has_country_flag = INS_agrarian_focus_hague
+				}
+				set_country_flag = INS_agrarian_ultimatum
+				if = {
+					limit = { has_country_flag = INS_cultuurstelsel_active }
+					activate_mission = INS_mission_answer_the_hague
+				}
+				else = { set_global_flag = INS_cultivation_question_settled }
+			}
+		}
+	}
+}
+
+INS_check_abolition = {
+	hidden_effect = {
+		INS = {
+			if = {
+				limit = {
+					has_country_flag = INS_abolition_signed
+					HOL = { has_country_flag = HOL_abolition_signed }
+					NOT = { has_country_flag = INS_slavery_law_locked }
+					OR = {
+						has_idea = slavery_legal
+						has_idea = slave_trade
+					}
+				}
+				add_ideas = debt_slavery
+				if = {
+					limit = { has_idea = INS_idea_kettinggangers }
+					remove_ideas = INS_idea_kettinggangers
+				}
+				country_event = dutch_east_indies.58
+				HOL = { country_event = dutch_east_indies.58 }
+			}
+		}
+	}
+}
+
+INS_reply_oblige = {
+	if = {
+		limit = { has_country_flag = INS_demand_dismantle }
+		INS_end_cultuurstelsel = yes
+	}
+	else = {
+		set_temp_variable = { INS_new_cap = 50 }
+		INS_cs_impose_cap = yes
+		hidden_effect = { set_country_flag = INS_cs_reduced_once }
+	}
+	hidden_effect = {
+		HOL = { country_event = { id = dutch_east_indies.54 days = 5 } }
+		INS_close_correspondence = yes
+	}
+}
+
+INS_reply_partially = {
+	set_temp_variable = { INS_new_cap = 50 }
+	INS_cs_impose_cap = yes
+	set_temp_variable = { INS_k = 250 }
+	INS_pay_k = yes
+	hidden_effect = {
+		set_country_flag = INS_cs_reduced_once
+		HOL = { country_event = { id = dutch_east_indies.55 days = 5 } }
+		INS_close_correspondence = yes
+	}
+}
+
+INS_close_correspondence = {
+	clr_country_flag = INS_demand_dismantle
+	clr_country_flag = INS_demand_rice
+	if = {
+		limit = { has_country_flag = INS_agrarian_letter }
+		clr_country_flag = INS_agrarian_letter
+		set_global_flag = INS_cultivation_question_settled
+	}
+	else = { set_global_flag = INS_batavia_has_replied }
+}
+
+INS_ensure_colonial_template = {
+	if = {
+		limit = { NOT = { has_template = "Dutch Colonial Infantry" } }
+		division_template = {
+			name = "Dutch Colonial Infantry"
+			regiments = {
+				line_infantry = { x = 0 y = 0 }
+				line_infantry = { x = 0 y = 1 }
+			}
+		}
+	}
+}
+
+INS_ensure_ship_variants = {
+	if = {
+		limit = { NOT = { has_country_flag = INS_ship_variants_created } }
+		set_country_flag = INS_ship_variants_created
+		create_equipment_variant = {
+			name = "Radervoorstomer Class"
+			type = ship_hull_corvette_1
+			allow_without_tech = yes
+			modules = {
+				fixed_ship_battery_slot = ship_cannon_battery_1
+				fixed_ship_fire_control_system_slot = fire_control_system_0
+				fixed_ship_engine_slot = ship_engine_paddle_screen
+				fixed_ship_armor_slot = empty
+				mid_1_custom_slot = ship_cannon_battery_0
+				front_1_custom_slot = empty
+				rear_1_custom_slot = empty
+			}
+		}
+		create_equipment_variant = {
+			name = "Schoenerbrik Class"
+			type = ship_hull_corvette_0
+			allow_without_tech = yes
+			modules = {
+				fixed_ship_battery_slot = ship_cannon_battery_0
+				fixed_ship_fire_control_system_slot = fire_control_system_0
+				fixed_ship_engine_slot = ship_engine_sail_2
+				fixed_ship_armor_slot = empty
+				mid_1_custom_slot = ship_cannon_battery_0
+				front_1_custom_slot = empty
+			}
+		}
+		create_equipment_variant = {
+			name = "Vesuvius Class"
+			type = ship_hull_gunboat_1
+			allow_without_tech = yes
+			modules = {
+				fixed_ship_battery_slot = ship_cannon_battery_1
+				fixed_ship_fire_control_system_slot = fire_control_system_0
+				fixed_ship_engine_slot = ship_engine_steam_screw_gunboat
+				fixed_ship_secondaries_slot = empty
+				fixed_ship_armor_slot = empty
+				mid_1_custom_slot = empty
+				mid_2_custom_slot = empty
+				rear_1_custom_slot = empty
+			}
+		}
+	}
+}
+
+INS_java_uprising = {
+	custom_effect_tooltip = INS_java_uprising_tt
+	hidden_effect = {
+		set_country_flag = INS_java_revolt_underway
+		set_variable = { INS_cs_days_80 = 0 }
+		start_civil_war = {
+			ideology = fundamentalism
+			size = 0.2
+			capital = 335
+			states = { 335 1187 }
+			keep_unit_leaders_trigger = { always = yes }
+			hidden_effect = {
+				set_cosmetic_tag = INS_java_revolt
+				add_equipment_to_stockpile = { type = infantry_equipment_rifle_0 amount = 1500 producer = INS }
+				add_manpower = 6000
+			}
+		}
+		if = {
+			limit = { INS_is_dutch_colony = yes }
+			HOL = { country_event = { id = dutch_east_indies.11 days = 3 } }
+		}
+	}
+}
+
+INS_daily_pulse = {
+	if = {
+		limit = { check_variable = { INS_cs_ratio_cd > 0 } }
+		subtract_from_variable = { INS_cs_ratio_cd = 1 }
+	}
+	if = {
+		limit = { check_variable = { INS_cs_crop_cd > 0 } }
+		subtract_from_variable = { INS_cs_crop_cd = 1 }
+	}
+
+	if = {
+		limit = {
+			has_country_flag = INS_cultuurstelsel_active
+			check_variable = { INS_cs_ratio > 79 }
+			NOT = { has_country_flag = INS_java_revolt_underway }
+		}
+		add_to_variable = { INS_cs_days_80 = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { INS_cs_days_80 > 0 }
+			check_variable = { INS_cs_days_80 < 90 }
+		}
+		set_variable = { INS_cs_days_80 = 0 }
+	}
+
+	set_temp_variable = { INS_changed = 0 }
+	for_loop_effect = {
+		start = 0
+		end = 12
+		value = INS_i
+		if = {
+			limit = { check_variable = { INS_node_fleet^INS_i > 0 } }
+			subtract_from_variable = { INS_node_fleet^INS_i = 1 }
+			set_temp_variable = { INS_changed = 1 }
+			if = {
+				limit = { check_variable = { INS_node_fleet^INS_i < 1 } }
+				set_variable = { INS_node_pirates^INS_i = 0 }
+				set_variable = { INS_node_patrol^INS_i = 0 }
+				set_temp_variable = { INS_changed = 2 }
+			}
+		}
+	}
+	for_loop_effect = {
+		start = 0
+		end = 7
+		value = INS_i
+		if = {
+			limit = { check_variable = { INS_conf_timer^INS_i > 0 } }
+			subtract_from_variable = { INS_conf_timer^INS_i = 1 }
+			if = {
+				limit = { check_variable = { INS_changed < 1 } }
+				set_temp_variable = { INS_changed = 1 }
+			}
+			if = {
+				limit = { check_variable = { INS_conf_timer^INS_i < 1 } }
+				subtract_from_variable = { INS_conf_left^INS_i = 1 }
+				set_temp_variable = { INS_c = INS_i }
+				if = {
+					limit = { check_variable = { INS_conf_left^INS_i < 1 } }
+					INS_conflict_end = yes
+				}
+				else = { INS_conflict_update = yes }
+			}
+		}
+	}
+
+	subtract_from_variable = { INS_pirate_timer = 1 }
+	if = {
+		limit = { check_variable = { INS_changed = 2 } }
+		INS_trade_update = yes
+	}
+	else_if = {
+		limit = { check_variable = { INS_changed = 1 } }
+		INS_refresh_selection = yes
+	}
+	if = {
+		limit = { check_variable = { INS_pirate_timer < 1 } }
+		INS_pirate_raid = yes
+	}
+
+	add_to_variable = { INS_map_dirty = 1 }
+}
+
+INS_monthly_pulse = {
+	INS_cs_update = yes
+	INS_trade_update = yes
+
+	if = {
+		limit = { NOT = { has_variable = INS_batig_year } }
+		set_variable = { INS_batig_year = global.year }
+	}
+	if = {
+		limit = { check_variable = { global.year > INS_batig_year } }
+		set_variable = { INS_batig_year = global.year }
+		INS_batig_settle_year = yes
+	}
+	if = {
+		limit = { has_country_flag = INS_cultuurstelsel_active }
+		INS_send_remittance = yes
+	}
+
+	if = {
+		limit = { check_variable = { INS_route_european = 1 } }
+		add_equipment_to_stockpile = { type = infantry_equipment amount = 20 producer = INS }
+		add_equipment_to_stockpile = { type = uniform_equipment amount = 20 producer = INS }
+	}
+	if = {
+		limit = { check_variable = { INS_route_indian = 1 } }
+		add_to_variable = { INS_stab_bank = 6 }
+	}
+
+	if = {
+		limit = {
+			has_country_flag = INS_java_revolt_underway
+			has_civil_war = no
+		}
+		clr_country_flag = INS_java_revolt_underway
+	}
+	if = {
+		limit = {
+			check_variable = { INS_cs_revolt > 0 }
+			NOT = { has_country_flag = INS_java_revolt_underway }
+			owns_state = 335
+			owns_state = 1187
+			has_civil_war = no
+		}
+		set_temp_variable_to_random = { var = INS_roll min = 0 max = 100 }
+		if = {
+			limit = { check_variable = { INS_roll < INS_cs_revolt } }
+			country_event = dutch_east_indies.10
+		}
+	}
+
+	INS_check_agrarian_question = yes
+}
+
+INS_ai_weekly = {
+	if = {
+		limit = {
+			has_country_flag = INS_cultuurstelsel_active
+			check_variable = { INS_cs_ratio_cd < 1 }
+			has_stability < 0.35
+			check_variable = { INS_cs_ratio > INS_cs_ratio_min }
+			check_variable = { political_power > INS_cs_ratio_cost }
+		}
+		INS_cs_ratio_down = yes
+	}
+
+	set_temp_variable = { INS_done = 0 }
+	if = {
+		limit = {
+			has_political_power > 75
+			has_navy_experience > 9.9
+			check_variable = { INS_lost_nodes > 0 }
+		}
+		for_loop_effect = {
+			start = 0
+			end = 12
+			value = INS_j
+			if = {
+				limit = {
+					check_variable = { INS_done = 0 }
+					check_variable = { INS_node_frame^INS_j = 6 }
+				}
+				set_temp_variable = { INS_done = 1 }
+				set_variable = { INS_sel = INS_j }
+				add_to_variable = { INS_sel = 1 }
+				INS_refresh_selection = yes
+				INS_do_selected_action = yes
+			}
+		}
+	}
+	else_if = {
+		limit = { has_political_power > 125 }
+		for_loop_effect = {
+			start = 0
+			end = 7
+			value = INS_j
+			if = {
+				limit = { check_variable = { INS_done = 0 } }
+				set_variable = { INS_sel = INS_j }
+				add_to_variable = { INS_sel = 21 }
+				INS_refresh_selection = yes
+				if = {
+					limit = { INS_can_do_selected_action = yes }
+					set_temp_variable = { INS_done = 1 }
+					INS_do_selected_action = yes
+				}
+			}
+		}
+		if = {
+			limit = {
+				check_variable = { INS_done = 0 }
+				has_navy_experience > 4.9
+			}
+			set_temp_variable_to_random = { var = INS_pick min = 0 max = 12 integer = yes }
+			clamp_temp_variable = { var = INS_pick min = 0 max = 11 }
+			set_variable = { INS_sel = INS_pick }
+			add_to_variable = { INS_sel = 1 }
+			INS_refresh_selection = yes
+			if = {
+				limit = {
+					check_variable = { INS_sel_kind = 1 }
+					INS_can_do_selected_action = yes
+				}
+				INS_do_selected_action = yes
+			}
+		}
+	}
+}
