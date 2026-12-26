@@ -1,0 +1,620 @@
+QNG_peace_end_war_with_france = {
+	every_country = {
+		limit = { QNG_peace_is_french_side = yes }
+		every_country = {
+			limit = {
+				QNG_peace_is_qing_side = yes
+				has_war_with = PREV
+			}
+			white_peace = PREV
+		}
+	}
+}
+
+QNG_peace_end_war_with_japan = {
+	every_country = {
+		limit = {
+			OR = {
+				QNG_peace_is_japanese_side = yes
+				tag = KOR
+			}
+		}
+		every_country = {
+			limit = {
+				QNG_peace_is_qing_side = yes
+				has_war_with = PREV
+			}
+			white_peace = PREV
+		}
+	}
+}
+
+QNG_peace_end_boxer_war = {
+	every_country = {
+		limit = {
+			OR = {
+				QNG_peace_is_boxer_power = yes
+				OVERLORD = { QNG_peace_is_boxer_power = yes }
+			}
+		}
+		every_country = {
+			limit = {
+				QNG_peace_is_qing_side = yes
+				has_war_with = PREV
+			}
+			white_peace = PREV
+		}
+	}
+}
+
+QNG_sow_clear_flags = {
+	clr_global_flag = SOW_anglo_french_yes
+	clr_global_flag = SOW_anglo_french_no
+	clr_global_flag = SOW_taku_forts
+	clr_global_flag = eoanb_flag_sow_ongoing
+	clr_global_flag = eoanb_flag_sow_canton
+}
+
+QNG_sow_close_war = {
+	set_country_flag = QNG_second_opium_war_concluded
+	if = {
+		limit = { has_idea = QNG_idea_arrow_incident }
+		remove_ideas = QNG_idea_arrow_incident
+	}
+	QNG_sow_clear_flags = yes
+}
+
+QNG_sow_sign_treaty = {
+	hidden_effect = {
+		every_country = {
+			limit = {
+				OR = {
+					tag = ENG
+					is_subject_of = ENG
+					AND = {
+						has_global_flag = SOW_anglo_french_yes
+						OR = {
+							tag = FRA
+							is_subject_of = FRA
+						}
+					}
+				}
+			}
+			every_country = {
+				limit = {
+					QNG_peace_is_qing_side = yes
+					has_war_with = PREV
+				}
+				white_peace = PREV
+			}
+		}
+		country_event = { id = qng_peace.9 days = 15 }
+	}
+}
+
+QNG_sow_pay_indemnity = {
+	set_temp_variable = { QNG_cash = QNG_sow_share_ENG }
+	if = {
+		limit = { has_global_flag = SOW_anglo_french_yes }
+		add_to_temp_variable = { QNG_cash = QNG_sow_share_FRA }
+	}
+	QNG_pay_cash = yes
+}
+
+QNG_sow_notify_allies = {
+	hidden_effect = {
+		if = {
+			limit = { country_exists = ENG }
+			ENG = { country_event = { id = qng_peace.4 days = 1 } }
+		}
+		if = {
+			limit = {
+				country_exists = FRA
+				has_global_flag = SOW_anglo_french_yes
+			}
+			FRA = { country_event = { id = qng_peace.4 days = 1 } }
+		}
+	}
+	QNG_sow_sign_treaty = yes
+}
+
+QNG_sow_void_treaties = {
+	custom_effect_tooltip = QNG_sow_treaties_void_tt
+	hidden_effect = {
+		if = { limit = { has_idea = CHI_idea_unequal_treaties_1 } remove_ideas = CHI_idea_unequal_treaties_1 }
+		if = { limit = { has_idea = CHI_idea_unequal_treaties_2 } remove_ideas = CHI_idea_unequal_treaties_2 }
+		if = { limit = { has_idea = CHI_idea_tianjin_treaty } remove_ideas = CHI_idea_tianjin_treaty }
+		if = { limit = { has_idea = CHI_idea_army_defeated } remove_ideas = CHI_idea_army_defeated }
+		ENG = {
+			if = { limit = { has_idea = CHI_idea_tianjin_treaty_euro } remove_ideas = CHI_idea_tianjin_treaty_euro }
+			add_opinion_modifier = { target = QNG modifier = QNG_om_foreigners_rebuffed }
+		}
+		FRA = {
+			if = { limit = { has_idea = CHI_idea_tianjin_treaty_euro } remove_ideas = CHI_idea_tianjin_treaty_euro }
+			if = {
+				limit = { has_global_flag = SOW_anglo_french_yes }
+				add_opinion_modifier = { target = QNG modifier = QNG_om_foreigners_rebuffed }
+			}
+		}
+	}
+	add_timed_idea = { idea = QNG_idea_treaties_torn_up days = 1825 }
+}
+
+QNG_sow_peace_abrogation = {
+	hidden_effect = { set_global_flag = QNG_sow_outcome_abrogation }
+	QNG_sow_void_treaties = yes
+	set_temp_variable = { QNG_cash = 40 }
+	if = {
+		limit = { has_global_flag = SOW_anglo_french_yes }
+		add_to_temp_variable = { QNG_cash = 20 }
+	}
+	QNG_gain_cash = yes
+	set_temp_variable = { eoanb_prestige_change = 5 }
+	eoanb_change_prestige_score = yes
+	QNG_sow_notify_allies = yes
+}
+
+QNG_sow_peace_hong_kong = {
+	hidden_effect = { set_global_flag = QNG_sow_outcome_hong_kong }
+	transfer_state = 326
+	QNG_sow_void_treaties = yes
+	set_temp_variable = { eoanb_prestige_change = 8 }
+	eoanb_change_prestige_score = yes
+	QNG_sow_notify_allies = yes
+}
+
+QNG_sow_peace_magnanimous = {
+	hidden_effect = { set_global_flag = QNG_sow_outcome_magnanimous }
+	add_political_power = 75
+	add_stability = 0.03
+	set_temp_variable = { eoanb_prestige_change = 3 }
+	eoanb_change_prestige_score = yes
+	add_opinion_modifier = { target = ENG modifier = QNG_om_mission }
+	reverse_add_opinion_modifier = { target = ENG modifier = QNG_om_mission }
+	if = {
+		limit = { has_global_flag = SOW_anglo_french_yes }
+		add_opinion_modifier = { target = FRA modifier = QNG_om_mission }
+		reverse_add_opinion_modifier = { target = FRA modifier = QNG_om_mission }
+	}
+	QNG_sow_notify_allies = yes
+}
+
+QNG_sfw_close_war = {
+	clr_country_flag = QNG_tonkin_active
+	set_country_flag = QNG_sino_french_war_over
+	hidden_effect = {
+		clr_country_flag = QNG_sfw_terms_pending
+		QNG_disband_wartime_troops = yes
+		QNG_peace_end_war_with_france = yes
+		if = {
+			limit = { country_exists = FRA }
+			set_truce = { target = FRA days = 730 }
+		}
+		if = { limit = { has_idea = QNG_idea_imperial_commissioner } remove_ideas = QNG_idea_imperial_commissioner }
+		if = { limit = { has_active_mission = QNG_sfw_war_mission } remove_mission = QNG_sfw_war_mission }
+		if = { limit = { has_active_mission = QNG_hold_taiwan_mission } remove_mission = QNG_hold_taiwan_mission }
+		if = { limit = { has_active_mission = QNG_capture_hanoi_mission } remove_mission = QNG_capture_hanoi_mission }
+		if = { limit = { has_active_mission = QNG_hold_border_mission } remove_mission = QNG_hold_border_mission }
+		if = { limit = { has_active_mission = QNG_hold_tonkin_mission } remove_mission = QNG_hold_tonkin_mission }
+		if = { limit = { has_active_mission = QNG_defend_yunnan_mission } remove_mission = QNG_defend_yunnan_mission }
+		if = { limit = { has_active_mission = QNG_defend_guangxi_mission } remove_mission = QNG_defend_guangxi_mission }
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+QNG_sfw_announce = {
+	hidden_effect = {
+		if = {
+			limit = { country_exists = FRA }
+			FRA = { country_event = { id = qng_peace.13 days = 1 } }
+		}
+		news_event = { id = qng_peace.14 days = 3 }
+	}
+}
+
+QNG_sfw_fight_on = {
+	add_war_support = 0.03
+	add_stability = -0.03
+	hidden_effect = { clr_country_flag = QNG_sfw_terms_pending }
+	if = {
+		limit = { NOT = { has_active_mission = QNG_sfw_war_mission } }
+		activate_mission = QNG_sfw_war_mission
+	}
+}
+
+QNG_sfw_cede_tonkin = {
+	if = {
+		limit = { country_exists = VNM }
+		if = {
+			limit = { country_exists = FIC FIC = { is_subject_of = FRA } }
+			FIC = { annex_country = { target = VNM transfer_troops = no } }
+		}
+		else = {
+			FRA = { annex_country = { target = VNM transfer_troops = no } }
+		}
+	}
+}
+
+QNG_sfw_peace_victory = {
+	if = {
+		limit = { QNG_sfw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sfw_outcome_victory
+			if = {
+				limit = { has_war_with = FRA }
+				white_peace = { tag = FRA message = QNG_peace_msg_sfw_victory }
+			}
+		}
+		QNG_sfw_close_war = yes
+		set_temp_variable = { QNG_collapse_delta = -10 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = 8 }
+		eoanb_change_prestige_score = yes
+		add_stability = 0.1
+		add_war_support = 0.05
+		custom_effect_tooltip = QNG_sfw_victory_tt
+		hidden_effect = {
+			if = {
+				limit = { country_exists = VNM }
+				VNM = { transfer_state = 1337 add_state_core = 1337 }
+			}
+		}
+		QNG_sfw_announce = yes
+	}
+}
+
+QNG_sfw_peace_partition = {
+	if = {
+		limit = { QNG_sfw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sfw_outcome_partition
+			if = {
+				limit = { has_war_with = FRA }
+				white_peace = { tag = FRA message = QNG_peace_msg_sfw_partition }
+			}
+		}
+		QNG_sfw_close_war = yes
+		set_temp_variable = { QNG_collapse_delta = -5 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = 4 }
+		eoanb_change_prestige_score = yes
+		add_stability = 0.05
+		add_timed_idea = { idea = QNG_idea_border_army_glory days = 730 }
+		custom_effect_tooltip = QNG_sfw_partition_tt
+		QNG_sfw_announce = yes
+	}
+}
+
+QNG_sfw_peace_irl = {
+	if = {
+		limit = { QNG_sfw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sfw_outcome_tientsin
+			if = {
+				limit = { has_war_with = FRA }
+				white_peace = { tag = FRA message = QNG_peace_msg_sfw_tientsin }
+			}
+		}
+		QNG_sfw_close_war = yes
+		set_temp_variable = { QNG_collapse_delta = 15 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = -3 }
+		eoanb_change_prestige_score = yes
+		add_stability = -0.05
+		custom_effect_tooltip = QNG_sfw_irl_tt
+		hidden_effect = { QNG_sfw_cede_tonkin = yes }
+		QNG_sfw_announce = yes
+	}
+}
+
+QNG_sfw_peace_harsh = {
+	if = {
+		limit = { QNG_sfw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sfw_outcome_diktat
+			if = {
+				limit = { has_war_with = FRA }
+				white_peace = { tag = FRA message = QNG_peace_msg_sfw_diktat }
+			}
+		}
+		QNG_sfw_close_war = yes
+		set_country_flag = QNG_lost_to_great_power
+		set_temp_variable = { QNG_collapse_delta = 25 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = -8 }
+		eoanb_change_prestige_score = yes
+		add_stability = -0.12
+		custom_effect_tooltip = QNG_sfw_diktat_tt
+		set_temp_variable = { QNG_cash = 350 }
+		QNG_pay_cash = yes
+		hidden_effect = {
+			QNG_sfw_cede_tonkin = yes
+			if = {
+				limit = { 1468 = { is_owned_by = QNG } }
+				FRA = { transfer_state = 1468 }
+			}
+			FRA = {
+				set_temp_variable = { QNG_cash = 350 }
+				QNG_gain_cash = yes
+			}
+		}
+		QNG_sfw_announce = yes
+	}
+}
+
+QNG_sjw_close_war = {
+	clr_country_flag = QNG_sjw_active
+	set_country_flag = QNG_sjw_over
+	hidden_effect = {
+		clr_country_flag = QNG_sjw_terms_pending
+		QNG_disband_wartime_troops = yes
+		QNG_peace_end_war_with_japan = yes
+		if = {
+			limit = { country_exists = JAP }
+			set_truce = { target = JAP days = 730 }
+		}
+		if = { limit = { has_idea = QNG_idea_imperial_command } remove_ideas = QNG_idea_imperial_command }
+		if = { limit = { has_idea = QNG_idea_korea_commander } remove_ideas = QNG_idea_korea_commander }
+		if = { limit = { has_active_mission = QNG_hold_pyongyang_mission } remove_mission = QNG_hold_pyongyang_mission }
+		if = { limit = { has_active_mission = QNG_defend_lushunkou_mission } remove_mission = QNG_defend_lushunkou_mission }
+		if = { limit = { has_active_mission = QNG_defend_manchuria_mission } remove_mission = QNG_defend_manchuria_mission }
+		if = { limit = { has_active_mission = QNG_defend_shandong_mission } remove_mission = QNG_defend_shandong_mission }
+		if = { limit = { has_active_mission = QNG_defend_beijing_mission } remove_mission = QNG_defend_beijing_mission }
+		if = { limit = { has_active_mission = QNG_counteroffensive_mission } remove_mission = QNG_counteroffensive_mission }
+		if = { limit = { has_active_mission = QNG_sjw_total_mission } remove_mission = QNG_sjw_total_mission }
+		if = { limit = { has_active_mission = QNG_yellow_sea_mission } remove_mission = QNG_yellow_sea_mission }
+	}
+	mark_focus_tree_layout_dirty = yes
+}
+
+QNG_sjw_announce = {
+	country_event = { id = qng_sjw.20 days = 20 }
+	hidden_effect = {
+		if = {
+			limit = { country_exists = JAP }
+			JAP = { country_event = { id = qng_peace.31 days = 1 } }
+		}
+		news_event = { id = qng_peace.32 days = 3 }
+	}
+}
+
+QNG_sjw_fight_on = {
+	add_war_support = 0.03
+	add_stability = -0.03
+	custom_effect_tooltip = QNG_sjw_fight_on_tt
+	hidden_effect = {
+		clr_country_flag = QNG_sjw_terms_pending
+		set_country_flag = { flag = QNG_sjw_fighting_on days = 180 value = 1 }
+	}
+}
+
+QNG_sjw_take_taiwan = {
+	if = { limit = { 1467 = { is_owned_by = QNG } } transfer_state = 1467 }
+	if = { limit = { 1468 = { is_owned_by = QNG } } transfer_state = 1468 }
+	if = { limit = { 524 = { is_owned_by = QNG } } transfer_state = 524 }
+}
+
+QNG_sjw_take_liaodong = {
+	if = { limit = { 1446 = { is_owned_by = QNG } } transfer_state = 1446 }
+	if = { limit = { 1025 = { is_owned_by = QNG } } transfer_state = 1025 }
+}
+
+QNG_sjw_peace_total = {
+	if = {
+		limit = { QNG_sjw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sjw_outcome_total
+			if = {
+				limit = { has_war_with = JAP }
+				white_peace = { tag = JAP message = QNG_peace_msg_sjw_total }
+			}
+		}
+		QNG_sjw_close_war = yes
+		set_country_flag = QNG_sjw_won
+		set_temp_variable = { QNG_collapse_delta = -20 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = 12 }
+		eoanb_change_prestige_score = yes
+		add_stability = 0.15
+		add_war_support = 0.1
+		custom_effect_tooltip = QNG_peace_total_tt
+		set_temp_variable = { QNG_cash = 1500 }
+		QNG_gain_cash = yes
+		hidden_effect = {
+			if = {
+				limit = { country_exists = JAP }
+				JAP = {
+					set_temp_variable = { QNG_cash = 1500 }
+					QNG_pay_cash = yes
+				}
+			}
+			if = {
+				limit = { country_exists = KOR }
+				if = {
+					limit = { KOR = { is_subject_of = JAP } }
+					JAP = { set_autonomy = { target = KOR autonomous_state = autonomy_free } }
+				}
+				set_autonomy = { target = KOR autonomous_state = autonomy_protectorate }
+			}
+		}
+		QNG_sjw_announce = yes
+	}
+}
+
+QNG_sjw_peace_korea = {
+	if = {
+		limit = { QNG_sjw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sjw_outcome_korea_free
+			if = {
+				limit = { has_war_with = JAP }
+				white_peace = { tag = JAP message = QNG_peace_msg_sjw_korea_free }
+			}
+		}
+		QNG_sjw_close_war = yes
+		set_country_flag = QNG_sjw_won
+		set_temp_variable = { QNG_collapse_delta = -10 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = 4 }
+		eoanb_change_prestige_score = yes
+		add_stability = 0.05
+		custom_effect_tooltip = QNG_peace_korea_tt
+		hidden_effect = {
+			if = {
+				limit = { country_exists = JAP KOR = { is_subject_of = JAP } }
+				JAP = { set_autonomy = { target = KOR autonomous_state = autonomy_free } }
+			}
+		}
+		QNG_sjw_announce = yes
+	}
+}
+
+QNG_sjw_peace_korea_lost = {
+	if = {
+		limit = { QNG_sjw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sjw_outcome_korea_lost
+			if = {
+				limit = { has_war_with = JAP }
+				white_peace = { tag = JAP message = QNG_peace_msg_sjw_korea_lost }
+			}
+		}
+		QNG_sjw_close_war = yes
+		set_country_flag = QNG_lost_to_great_power
+		set_temp_variable = { QNG_collapse_delta = 10 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = -4 }
+		eoanb_change_prestige_score = yes
+		add_stability = -0.1
+		custom_effect_tooltip = QNG_peace_korea_lost_tt
+		QNG_sjw_russian_overture = yes
+		QNG_sjw_announce = yes
+	}
+}
+
+QNG_sjw_peace_irl = {
+	if = {
+		limit = { QNG_sjw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sjw_outcome_shimonoseki
+			if = {
+				limit = { has_war_with = JAP }
+				white_peace = { tag = JAP message = QNG_peace_msg_sjw_shimonoseki }
+			}
+		}
+		QNG_sjw_close_war = yes
+		set_country_flag = QNG_lost_to_great_power
+		set_temp_variable = { QNG_collapse_delta = 25 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = -8 }
+		eoanb_change_prestige_score = yes
+		add_stability = -0.15
+		custom_effect_tooltip = QNG_peace_irl_tt
+		set_temp_variable = { QNG_cash = 2000 }
+		QNG_pay_cash = yes
+		hidden_effect = {
+			JAP = {
+				QNG_sjw_take_taiwan = yes
+				QNG_sjw_take_liaodong = yes
+				set_temp_variable = { QNG_cash = 2000 }
+				QNG_gain_cash = yes
+			}
+			if = {
+				limit = { country_exists = RUS 1025 = { is_owned_by = JAP } }
+				JAP = { country_event = { id = qng_peace.33 days = 6 } }
+			}
+		}
+		QNG_sjw_announce = yes
+	}
+}
+
+QNG_sjw_peace_harsh = {
+	if = {
+		limit = { QNG_sjw_in_progress = yes }
+		hidden_effect = {
+			set_global_flag = QNG_sjw_outcome_diktat
+			if = {
+				limit = { has_war_with = JAP }
+				white_peace = { tag = JAP message = QNG_peace_msg_sjw_diktat }
+			}
+		}
+		QNG_sjw_close_war = yes
+		set_country_flag = QNG_lost_to_great_power
+		set_temp_variable = { QNG_collapse_delta = 30 }
+		QNG_add_collapse = yes
+		set_temp_variable = { eoanb_prestige_change = -12 }
+		eoanb_change_prestige_score = yes
+		add_stability = -0.2
+		custom_effect_tooltip = QNG_peace_harsh_tt
+		set_temp_variable = { QNG_cash = 3000 }
+		QNG_pay_cash = yes
+		hidden_effect = {
+			JAP = {
+				QNG_sjw_take_taiwan = yes
+				QNG_sjw_take_liaodong = yes
+				if = { limit = { 591 = { is_owned_by = QNG } } transfer_state = 591 }
+				set_temp_variable = { QNG_cash = 3000 }
+				QNG_gain_cash = yes
+			}
+			destroy_ships = { type = light_cruiser count = all }
+			destroy_ships = { type = ironclad count = all }
+			destroy_ships = { type = corvette count = all }
+		}
+		QNG_sjw_russian_overture = yes
+		QNG_sjw_announce = yes
+	}
+}
+
+QNG_sjw_russian_overture = {
+	if = {
+		limit = {
+			country_exists = RUS
+			NOT = { has_country_flag = QNG_russia_offer }
+			NOT = { has_country_flag = QNG_russia_ultimatum }
+		}
+		set_country_flag = QNG_russia_offer
+		custom_effect_tooltip = QNG_sjw_russian_overture_tt
+	}
+}
+
+QNG_peace_monthly = {
+	if = {
+		limit = {
+			has_country_flag = { flag = QNG_sjw_active days > 400 }
+			has_war_with = JAP
+			NOT = { has_country_flag = QNG_sjw_terms_pending }
+			NOT = { has_country_flag = QNG_sjw_fighting_on }
+			NOT = { has_active_mission = QNG_defend_beijing_mission }
+			NOT = { has_active_mission = QNG_counteroffensive_mission }
+			NOT = { has_active_mission = QNG_sjw_total_mission }
+		}
+		country_event = { id = qng_peace.30 days = 3 }
+	}
+	if = {
+		limit = {
+			has_country_flag = { flag = QNG_sjw_active days > 15 }
+			NOT = { has_war_with = JAP }
+		}
+		if = {
+			limit = { NOT = { country_exists = JAP } }
+			set_country_flag = QNG_sjw_won
+		}
+		else = { QNG_sjw_russian_overture = yes }
+		QNG_sjw_close_war = yes
+	}
+	if = {
+		limit = {
+			has_country_flag = { flag = QNG_sfw_started days > 15 }
+			NOT = { has_country_flag = QNG_sino_french_war_over }
+			NOT = { has_war_with = FRA }
+		}
+		QNG_sfw_close_war = yes
+	}
+	if = {
+		limit = {
+			has_global_flag = eoanb_flag_sow_ongoing
+			date > 1863.1.1
+		}
+		QNG_sow_close_war = yes
+	}
+}

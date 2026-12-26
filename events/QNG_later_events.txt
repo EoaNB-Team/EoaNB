@@ -1627,39 +1627,59 @@ country_event = {
 	desc = qng_sfw.10.d
 	picture = GFX_report_event_generic_negotiation
 	is_triggered_only = yes
-	fire_only_once = yes
-	trigger = { has_country_flag = QNG_sfw_started }
+	trigger = {
+		QNG_sfw_in_progress = yes
+		NOT = { has_country_flag = QNG_sfw_terms_pending }
+	}
+	immediate = {
+		hidden_effect = { set_country_flag = QNG_sfw_terms_pending }
+	}
 	option = {
 		name = qng_sfw.10.a
-		trigger = {
-			OR = {
-				has_completed_focus = QNG_focus_sfw_total_victory
-				AND = {
-					controls_state = 1467
-					controls_state = 1468
-					OR = { controls_province = 4075 VNM = { controls_province = 4075 } }
-				}
-			}
-		}
+		trigger = { QNG_sfw_victory_decisive = yes }
 		ai_chance = { factor = 100 }
 		QNG_sfw_peace_victory = yes
 	}
 	option = {
-		name = qng_sfw.10.b
-		trigger = {
-			NOT = {
-				OR = {
-					has_completed_focus = QNG_focus_sfw_total_victory
-					AND = {
-						controls_state = 1467
-						controls_state = 1468
-						OR = { controls_province = 4075 VNM = { controls_province = 4075 } }
-					}
-				}
+		name = qng_sfw.10.c
+		trigger = { QNG_sfw_victory_limited = yes }
+		ai_chance = {
+			factor = 35
+			modifier = {
+				factor = 0
+				is_historical_focus_on = yes
 			}
 		}
-		ai_chance = { factor = 100 }
+		custom_effect_tooltip = QNG_sfw_offer_partition_tt
+		custom_effect_tooltip = QNG_sfw_partition_tt
+		hidden_effect = {
+			FRA = { country_event = { id = qng_peace.10 days = 2 } }
+		}
+	}
+	option = {
+		name = qng_sfw.10.b
+		trigger = {
+			NOT = { QNG_sfw_victory_decisive = yes }
+			NOT = { QNG_sfw_defeat_crushing = yes }
+		}
+		ai_chance = { factor = 65 }
 		QNG_sfw_peace_irl = yes
+	}
+	option = {
+		name = qng_sfw.10.e
+		trigger = { QNG_sfw_defeat_crushing = yes }
+		ai_chance = { factor = 100 }
+		QNG_sfw_peace_harsh = yes
+	}
+	option = {
+		name = qng_sfw.10.f
+		trigger = {
+			is_ai = no
+			has_capitulated = no
+			NOT = { QNG_sfw_victory_decisive = yes }
+		}
+		ai_chance = { factor = 0 }
+		QNG_sfw_fight_on = yes
 	}
 }
 
@@ -1741,15 +1761,11 @@ country_event = {
 	option = {
 		name = qng_sjw.3.b
 		ai_chance = { factor = 10 }
-		QNG_sjw_peace_korea = yes
-		add_stability = -0.1
+		QNG_sjw_peace_korea_lost = yes
 		QNG_hap_princes_m1 = yes
 		QNG_hap_nobles_m1 = yes
 		QNG_hap_central_m1 = yes
 		QNG_hap_provincial_m1 = yes
-		set_country_flag = QNG_lost_to_great_power
-		set_temp_variable = { QNG_collapse_delta = 10 }
-		QNG_add_collapse = yes
 	}
 }
 
@@ -1760,6 +1776,13 @@ country_event = {
 	picture = GFX_report_event_generic_negotiation
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		QNG_sjw_in_progress = yes
+		NOT = { has_country_flag = QNG_sjw_terms_pending }
+	}
+	immediate = {
+		hidden_effect = { set_country_flag = QNG_sjw_terms_pending }
+	}
 	option = {
 		name = qng_sjw.10.a
 		ai_chance = { factor = 100 }
@@ -1768,6 +1791,7 @@ country_event = {
 	option = {
 		name = qng_sjw.10.b
 		ai_chance = { factor = 0 }
+		clr_country_flag = QNG_sjw_terms_pending
 		if = {
 			limit = { NOT = { has_completed_focus = QNG_focus_beijing_under_threat } }
 			complete_national_focus = QNG_focus_beijing_under_threat
@@ -1782,20 +1806,22 @@ country_event = {
 	picture = GFX_report_event_generic_negotiation
 	is_triggered_only = yes
 	fire_only_once = yes
+	trigger = {
+		QNG_sjw_in_progress = yes
+		NOT = { has_country_flag = QNG_sjw_terms_pending }
+	}
+	immediate = {
+		hidden_effect = { set_country_flag = QNG_sjw_terms_pending }
+	}
 	option = {
 		name = qng_sjw.12.a
 		ai_chance = { factor = 60 }
 		QNG_sjw_peace_korea = yes
-		set_country_flag = QNG_sjw_won
-		add_stability = 0.05
-		set_temp_variable = { QNG_collapse_delta = -10 }
-		QNG_add_collapse = yes
-		set_temp_variable = { eoanb_prestige_change = 4 }
-		eoanb_change_prestige_score = yes
 	}
 	option = {
 		name = qng_sjw.12.b
 		ai_chance = { factor = 40 }
+		clr_country_flag = QNG_sjw_terms_pending
 		activate_mission = QNG_sjw_total_mission
 		add_war_support = 0.05
 	}
@@ -1810,9 +1836,17 @@ country_event = {
 	fire_only_once = yes
 	option = {
 		name = qng_sjw.21.a
+		ai_chance = { factor = 95 }
 		set_temp_variable = { QNG_cash = 300 }
 		QNG_pay_cash = yes
-		hidden_effect = { QNG = { transfer_state = 1446 transfer_state = 1025 } }
+		hidden_effect = {
+			if = { limit = { 1446 = { is_owned_by = JAP } } transfer_state = 1446 }
+			if = { limit = { 1025 = { is_owned_by = JAP } } transfer_state = 1025 }
+			JAP = {
+				set_temp_variable = { QNG_cash = 300 }
+				QNG_gain_cash = yes
+			}
+		}
 		set_country_flag = QNG_russia_offer
 		custom_effect_tooltip = QNG_liaodong_back_tt
 	}
@@ -2804,14 +2838,7 @@ country_event = {
 		name = qng_box.20.a
 		clr_country_flag = QNG_boxer_war_active
 		hidden_effect = {
-			if = { limit = { has_war_with = ENG } white_peace = ENG }
-			if = { limit = { has_war_with = FRA } white_peace = FRA }
-			if = { limit = { has_war_with = RUS } white_peace = RUS }
-			if = { limit = { has_war_with = JAP } white_peace = JAP }
-			if = { limit = { has_war_with = USA } white_peace = USA }
-			if = { limit = { has_war_with = PRS } white_peace = PRS }
-			if = { limit = { has_war_with = AUS } white_peace = AUS }
-			if = { limit = { has_war_with = SAR } white_peace = SAR }
+			QNG_peace_end_boxer_war = yes
 			if = {
 				limit = { has_active_mission = QNG_boxer_war_mission }
 				remove_mission = QNG_boxer_war_mission
@@ -2858,14 +2885,7 @@ country_event = {
 		name = qng_box.21.a
 		clr_country_flag = QNG_boxer_war_active
 		hidden_effect = {
-			if = { limit = { has_war_with = ENG } white_peace = ENG }
-			if = { limit = { has_war_with = FRA } white_peace = FRA }
-			if = { limit = { has_war_with = RUS } white_peace = RUS }
-			if = { limit = { has_war_with = JAP } white_peace = JAP }
-			if = { limit = { has_war_with = USA } white_peace = USA }
-			if = { limit = { has_war_with = PRS } white_peace = PRS }
-			if = { limit = { has_war_with = AUS } white_peace = AUS }
-			if = { limit = { has_war_with = SAR } white_peace = SAR }
+			QNG_peace_end_boxer_war = yes
 			if = {
 				limit = { has_active_mission = QNG_boxer_war_mission }
 				remove_mission = QNG_boxer_war_mission
