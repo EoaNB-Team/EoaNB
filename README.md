@@ -23,7 +23,7 @@
 <hr>
 
 ## Navigation
-* [What is this?](#what-is-this?)
+* [What is this?](#what-is-this)
 * [Installation/Download](#installing-the-mod)
 * [Usage](#usage)
 * [Troubleshooting](#troubleshooting)
